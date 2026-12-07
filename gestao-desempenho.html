@@ -4029,7 +4029,7 @@ function renderRanking() {
     getCiclos().forEach(c => { const o = document.createElement('option'); o.value=c; o.textContent=c; cicloEl.appendChild(o); });
   }
 
-  let cols = DB.colaboradores.filter(c => c.perfil !== 'admin');
+  let cols = DB.colaboradores.filter(c => c.perfil !== 'admin' && !c.desligado);
   if (areaFiltro) cols = cols.filter(c => c.area === areaFiltro);
 
   const ranking = cols.map(c => {
@@ -4449,6 +4449,18 @@ function renderMeuDesempenho() {
           </div>
           <p style="font-size:13px;color:var(--gray-700);margin:0;line-height:1.5">${o.descricao}</p>
           ${o.arquivoNome ? `<a href="${o.arquivoDados||'#'}" download="${o.arquivoNome}" style="font-size:11px;color:var(--primary);margin-top:6px;display:inline-block">📎 ${o.arquivoNome}</a>` : ''}
+          ${o.tipo !== 'observacao_colaborador' ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--gray-200)">
+            ${o.parecer
+              ? `<div style="background:#f0f9ff;border-radius:8px;padding:10px 12px;margin-bottom:4px">
+                   <div style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;margin-bottom:4px">💬 Meu Parecer</div>
+                   <p style="font-size:13px;color:var(--gray-700);margin:0">${o.parecer}</p>
+                   <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="editarParecerOcorr(${o.id})">✏️ Editar</button>
+                 </div>`
+              : `<div>
+                   <textarea id="par-input-${o.id}" class="form-control" rows="2" placeholder="Escreva seu parecer sobre esta ocorrência..." style="margin-bottom:6px;font-size:13px"></textarea>
+                   <button class="btn btn-primary-sm" onclick="salvarParecerOcorr(${o.id})">💬 Enviar Parecer</button>
+                 </div>`}
+          </div>` : ''}
         </div>`;
       }).join('');
     }
@@ -4665,6 +4677,26 @@ function salvarOcorrenciaColaborador() {
   document.getElementById('gmd-ocorr-file').value = '';
   _ocorrFileData = null;
   alert('Observação registrada!');
+  renderMeuDesempenho();
+}
+
+function salvarParecerOcorr(id) {
+  const o = (DB.ocorrencias||[]).find(x=>x.id===id);
+  if (!o) return;
+  const texto = (document.getElementById('par-input-'+id)?.value||'').trim();
+  if (!texto) { alert('Escreva seu parecer antes de enviar.'); return; }
+  o.parecer = texto;
+  salvarCampoDireto('ocorrencias', DB.ocorrencias);
+  renderMeuDesempenho();
+}
+
+function editarParecerOcorr(id) {
+  const o = (DB.ocorrencias||[]).find(x=>x.id===id);
+  if (!o) return;
+  const novoTexto = prompt('Editar parecer:', o.parecer||'');
+  if (novoTexto === null) return;
+  o.parecer = novoTexto.trim();
+  salvarCampoDireto('ocorrencias', DB.ocorrencias);
   renderMeuDesempenho();
 }
 
