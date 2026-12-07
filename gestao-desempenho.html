@@ -698,6 +698,23 @@ tr:hover td { background:var(--gray-50); }
         <div id="gmd-ocorrencias">
           <p class="text-muted" style="padding:16px">Nenhuma observação registrada.</p>
         </div>
+        <div style="border-top:1px solid var(--gray-200);padding-top:16px;margin-top:8px" id="gmd-ocorr-form-col">
+          <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:10px">🙋 Registrar minha observação</div>
+          <div class="form-group">
+            <textarea class="form-control" id="gmd-ocorr-texto" rows="3" placeholder="Escreva sua observação, contexto ou manifestação..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="font-size:12px">Anexar documento <span style="color:var(--gray-400);font-weight:400">(opcional · máx. 800 KB)</span></label>
+            <div style="border:2px dashed var(--gray-300);border-radius:8px;padding:14px;text-align:center;cursor:pointer;font-size:13px;color:var(--gray-400)" onclick="document.getElementById('gmd-ocorr-file').click()">
+              📎 Clique para selecionar
+              <div id="gmd-ocorr-file-nome" style="margin-top:4px;font-size:12px;color:var(--primary)"></div>
+            </div>
+            <input type="file" id="gmd-ocorr-file" style="display:none" onchange="onOcorrFileSelect(this)">
+          </div>
+          <div style="text-align:right">
+            <button class="btn btn-primary-sm" onclick="salvarOcorrenciaColaborador()">Registrar Observação</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2172,18 +2189,20 @@ function reatribuirAvaliacao(id) {
 }
 
 const OCORR_TIPOS = {
-  advertencia_verbal:  '⚠️ Advertência Verbal',
-  advertencia_escrita: '📋 Advertência Escrita',
-  elogio:              '⭐ Elogio / Reconhecimento',
-  ocorrencia:          '📝 Ocorrência Geral',
-  acompanhamento:      '🔍 Acompanhamento',
+  advertencia_verbal:      '⚠️ Advertência Verbal',
+  advertencia_escrita:     '📋 Advertência Escrita',
+  elogio:                  '⭐ Elogio / Reconhecimento',
+  ocorrencia:              '📝 Ocorrência Geral',
+  acompanhamento:          '🔍 Acompanhamento',
+  observacao_colaborador:  '🙋 Observação do Colaborador',
 };
 const OCORR_CORES = {
-  advertencia_verbal:  '#f59e0b',
-  advertencia_escrita: '#ef4444',
-  elogio:              '#10b981',
-  ocorrencia:          '#6366f1',
-  acompanhamento:      '#3b82f6',
+  advertencia_verbal:     '#f59e0b',
+  advertencia_escrita:    '#ef4444',
+  elogio:                 '#10b981',
+  ocorrencia:             '#6366f1',
+  acompanhamento:         '#3b82f6',
+  observacao_colaborador: '#0ea5e9',
 };
 
 function abrirOcorrencias(colId) {
@@ -3549,6 +3568,8 @@ function verEvolucaoColaborador(colId) {
             <span style="font-size:11px;color:var(--gray-400)">${o.data} · ${o.autor||'—'}</span>
           </div>
           <p style="font-size:13px;color:var(--gray-700);margin:0;line-height:1.5">${o.descricao}</p>
+          ${o.arquivoNome ? `<a href="${o.arquivoDados||'#'}" download="${o.arquivoNome}" style="font-size:11px;color:var(--primary);margin-top:4px;display:inline-block">📎 ${o.arquivoNome}</a>` : ''}
+          ${o.aceite ? `<div style="font-size:11px;color:#059669;margin-top:4px">✓ Aceito em ${o.aceite.data}</div>` : ''}
         </div>`;
       }).join('')
     : '<p class="text-muted" style="padding:12px 0;font-size:13px">Nenhuma observação registrada.</p>';
@@ -4388,6 +4409,10 @@ function renderMeuDesempenho() {
     }
   }
 
+  // Formulário de observação: só colaborador escreve
+  const formCol = document.getElementById('gmd-ocorr-form-col');
+  if (formCol) formCol.style.display = u.perfil === 'colaborador' ? '' : 'none';
+
   // Observações — visíveis e com aceite para advertências
   const myOcorr = (DB.ocorrencias||[]).filter(o=>Number(o.colaboradorId)===Number(u.id))
     .sort((a,b)=>b.data.localeCompare(a.data));
@@ -4414,6 +4439,7 @@ function renderMeuDesempenho() {
             </div>
           </div>
           <p style="font-size:13px;color:var(--gray-700);margin:0;line-height:1.5">${o.descricao}</p>
+          ${o.arquivoNome ? `<a href="${o.arquivoDados||'#'}" download="${o.arquivoNome}" style="font-size:11px;color:var(--primary);margin-top:6px;display:inline-block">📎 ${o.arquivoNome}</a>` : ''}
         </div>`;
       }).join('');
     }
@@ -4585,6 +4611,52 @@ function aceitarAvaliacao(id) {
   saveDB();
   renderAvaliacoes();
   alert('Avaliação aceita com sucesso!');
+}
+
+let _ocorrFileData = null;
+function onOcorrFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 800 * 1024) {
+    alert('Arquivo muito grande (' + (file.size/1024).toFixed(0) + ' KB). O limite é 800 KB.');
+    input.value = '';
+    return;
+  }
+  document.getElementById('gmd-ocorr-file-nome').textContent = file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
+  const reader = new FileReader();
+  reader.onload = e => { _ocorrFileData = {dados: e.target.result, nomeArquivo: file.name}; };
+  reader.readAsDataURL(file);
+}
+
+function salvarOcorrenciaColaborador() {
+  const u = DB.currentUser;
+  const desc = document.getElementById('gmd-ocorr-texto')?.value.trim();
+  if (!desc) { alert('Escreva a observação antes de registrar.'); return; }
+  const id = Date.now();
+  const registro = {
+    id,
+    colaboradorId: u.id,
+    tipo: 'observacao_colaborador',
+    data: new Date().toISOString().slice(0,10),
+    descricao: desc,
+    autor: u.nome,
+    arquivoNome: _ocorrFileData?.nomeArquivo || null,
+    arquivoDados: _ocorrFileData?.dados || null,
+  };
+  if (!DB.ocorrencias) DB.ocorrencias = [];
+  DB.ocorrencias.push(registro);
+  // Salva arquivo separado no Firestore se existir
+  if (_ocorrFileData?.dados) {
+    fsdb.collection('dados').doc('ocorr_' + id).set({ dados: _ocorrFileData.dados, nomeArquivo: _ocorrFileData.nomeArquivo })
+      .catch(e => console.warn('Erro ao salvar arquivo ocorrência:', e));
+  }
+  salvarCampoDireto('ocorrencias', DB.ocorrencias);
+  document.getElementById('gmd-ocorr-texto').value = '';
+  document.getElementById('gmd-ocorr-file-nome').textContent = '';
+  document.getElementById('gmd-ocorr-file').value = '';
+  _ocorrFileData = null;
+  alert('Observação registrada!');
+  renderMeuDesempenho();
 }
 
 function salvarDevolutivaDireta(id) {
