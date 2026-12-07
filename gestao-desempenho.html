@@ -704,7 +704,7 @@ tr:hover td { background:var(--gray-50); }
             <textarea class="form-control" id="gmd-ocorr-texto" rows="3" placeholder="Escreva sua observação, contexto ou manifestação..."></textarea>
           </div>
           <div class="form-group">
-            <label class="form-label" style="font-size:12px">Anexar documento <span style="color:var(--gray-400);font-weight:400">(opcional · máx. 800 KB)</span></label>
+            <label class="form-label" style="font-size:12px">Anexar documento <span style="color:var(--gray-400);font-weight:400">(opcional · máx. 700 KB)</span></label>
             <div style="border:2px dashed var(--gray-300);border-radius:8px;padding:14px;text-align:center;cursor:pointer;font-size:13px;color:var(--gray-400)" onclick="document.getElementById('gmd-ocorr-file').click()">
               📎 Clique para selecionar
               <div id="gmd-ocorr-file-nome" style="margin-top:4px;font-size:12px;color:var(--primary)"></div>
@@ -927,7 +927,7 @@ tr:hover td { background:var(--gray-50); }
         <div class="upload-area" onclick="document.getElementById('av-file-input').click()">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <p>Anexar arquivos e imagens</p>
-          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 800 KB</p>
+          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 700 KB</p>
         </div>
         <input type="file" id="av-file-input" multiple style="display:none" onchange="handleFileUpload(this,'av-files')">
         <div class="file-list" id="av-files"></div>
@@ -1006,7 +1006,7 @@ tr:hover td { background:var(--gray-50); }
       <div class="upload-area" onclick="document.getElementById('fb-file-input').click()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <p>Anexar imagens e documentos</p>
-          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 800 KB</p>
+          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 700 KB</p>
       </div>
       <input type="file" id="fb-file-input" multiple style="display:none" onchange="handleFileUpload(this,'fb-files')">
       <div class="file-list" id="fb-files"></div>
@@ -1053,7 +1053,7 @@ tr:hover td { background:var(--gray-50); }
       <div class="upload-area" onclick="document.getElementById('pdi-file-input').click()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <p>Materiais de apoio, planilhas, documentos</p>
-          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 800 KB</p>
+          <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo por arquivo: 700 KB</p>
       </div>
       <input type="file" id="pdi-file-input" multiple style="display:none" onchange="handleFileUpload(this,'pdi-files')">
       <div class="file-list" id="pdi-files"></div>
@@ -1126,7 +1126,7 @@ tr:hover td { background:var(--gray-50); }
       <label class="form-label">Arquivo (PDF, Word, imagem...)</label>
       <div style="border:2px dashed var(--gray-300);border-radius:8px;padding:20px;text-align:center;cursor:pointer" onclick="document.getElementById('bib-file-input').click()">
         <div style="color:var(--gray-400)">📎 Clique para selecionar</div>
-        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo: 800 KB</div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo: 700 KB</div>
         <div id="bib-file-nome" style="margin-top:6px;font-size:13px;color:var(--primary)"></div>
       </div>
       <input type="file" id="bib-file-input" style="display:none" onchange="onBibFileSelect(this)">
@@ -1219,7 +1219,7 @@ tr:hover td { background:var(--gray-50); }
       <label class="form-label">Arquivo</label>
       <div class="upload-zone" id="doc-upload-zone" onclick="document.getElementById('doc-file-input').click()" style="cursor:pointer;border:2px dashed var(--gray-300);border-radius:8px;padding:24px;text-align:center;color:var(--gray-400)">
         <div>📎 Clique para selecionar ou arraste o arquivo</div>
-        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo: 800 KB · PDF, imagem ou documento</div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">Tamanho máximo: 700 KB · PDF, imagem ou documento</div>
         <div id="doc-file-nome" style="margin-top:8px;font-size:13px;color:var(--primary)"></div>
       </div>
       <input type="file" id="doc-file-input" style="display:none" onchange="onDocFileSelect(this)">
@@ -3915,11 +3915,11 @@ function resetAutoAvaliacao() {
 window._uploadedFiles = {};
 
 function handleFileUpload(input, containerId) {
-  const MAX_FILE = 800 * 1024;
+  const MAX_FILE = 700 * 1024;
   const todosArquivos = Array.from(input.files);
   const grandes = todosArquivos.filter(f => f.size > MAX_FILE);
   if (grandes.length) {
-    alert('Arquivo(s) muito grande(s):\n' + grandes.map(f=>`• ${f.name} (${(f.size/1024).toFixed(0)} KB)`).join('\n') + '\n\nO limite máximo é 800 KB por arquivo. Compacte o arquivo antes de enviar.');
+    alert('Arquivo(s) muito grande(s):\n' + grandes.map(f=>`• ${f.name} (${(f.size/1024).toFixed(0)} KB)`).join('\n') + '\n\nO limite máximo é 700 KB por arquivo. Compacte o arquivo antes de enviar.');
     input.value = '';
     return;
   }
@@ -4262,8 +4262,8 @@ function editarBibDoc(id) {
 function onBibFileSelect(input) {
   const file = input.files[0];
   if (!file) return;
-  if (file.size > 800 * 1024) {
-    alert('Arquivo muito grande (' + (file.size/1024/1024).toFixed(1) + ' MB). O limite é 800 KB. Por favor, compacte o arquivo ou use uma versão menor.');
+  if (file.size > 700 * 1024) {
+    alert('Arquivo muito grande (' + (file.size/1024/1024).toFixed(1) + ' MB). O limite é 700 KB. Por favor, compacte o arquivo ou use uma versão menor.');
     input.value = '';
     return;
   }
@@ -4481,8 +4481,8 @@ let _docFileData = null;
 function onDocFileSelect(input) {
   const file = input.files[0];
   if (!file) return;
-  if (file.size > 800 * 1024) {
-    alert('Arquivo muito grande (' + (file.size/1024/1024).toFixed(1) + ' MB). O limite é 800 KB. Por favor, compacte o arquivo ou use uma versão menor.');
+  if (file.size > 700 * 1024) {
+    alert('Arquivo muito grande (' + (file.size/1024/1024).toFixed(1) + ' MB). O limite é 700 KB. Por favor, compacte o arquivo ou use uma versão menor.');
     input.value = '';
     return;
   }
@@ -4626,8 +4626,8 @@ let _ocorrFileData = null;
 function onOcorrFileSelect(input) {
   const file = input.files[0];
   if (!file) return;
-  if (file.size > 800 * 1024) {
-    alert('Arquivo muito grande (' + (file.size/1024).toFixed(0) + ' KB). O limite é 800 KB.');
+  if (file.size > 700 * 1024) {
+    alert('Arquivo muito grande (' + (file.size/1024).toFixed(0) + ' KB). O limite é 700 KB.');
     input.value = '';
     return;
   }
