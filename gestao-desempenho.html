@@ -1759,7 +1759,7 @@ function doLogin() {
   migrarDocumentosParaFirestore();
 }
 
-// Envia documentos existentes no localStorage para o Firestore como doc_ID
+// Envia documentos existentes no localStorage para o Firestore como doc_ID e bib_ID
 function migrarDocumentosParaFirestore() {
   try {
     const local = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
@@ -1769,6 +1769,15 @@ function migrarDocumentosParaFirestore() {
         if (!snap.exists) {
           fsdb.collection('dados').doc('doc_' + d.id).set({ dados: d.dados, nomeArquivo: d.nomeArquivo||'' })
             .catch(e => console.warn('Erro migração doc:', e));
+        }
+      }).catch(() => {});
+    });
+    (local.biblioteca||[]).forEach(d => {
+      if (!d.dados) return;
+      fsdb.collection('dados').doc('bib_' + d.id).get().then(snap => {
+        if (!snap.exists) {
+          fsdb.collection('dados').doc('bib_' + d.id).set({ dados: d.dados, nomeArquivo: d.nomeArquivo||'' })
+            .catch(e => console.warn('Erro migração bib:', e));
         }
       }).catch(() => {});
     });
@@ -4213,12 +4222,12 @@ function carregarEAbrirBibDoc(id) {
       if (d) d.dados = snap.data().dados;
       abrirBibDoc(id);
     } else {
-      alert('Arquivo não encontrado. O administrador precisa reenviar o documento.');
+      alert('Arquivo não encontrado no servidor.\n\nSe você é administrador, exclua e adicione novamente este documento na Biblioteca.');
     }
     btn.textContent = '📂 Abrir';
     btn.disabled = false;
-  }).catch(() => {
-    alert('Erro ao carregar o arquivo.');
+  }).catch(err => {
+    alert('Erro ao acessar servidor: ' + (err?.message || err));
     btn.textContent = '📂 Abrir';
     btn.disabled = false;
   });
