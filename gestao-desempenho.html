@@ -4418,9 +4418,9 @@ function renderMeuDesempenho() {
     }
   }
 
-  // Formulário de observação: só colaborador escreve
+  // Formulário de observação: oculto só para admin e gestor
   const formCol = document.getElementById('gmd-ocorr-form-col');
-  if (formCol) formCol.style.display = u.perfil === 'colaborador' ? '' : 'none';
+  if (formCol) formCol.style.display = (u.perfil === 'admin' || u.perfil === 'gestor') ? 'none' : '';
 
   // Observações — visíveis e com aceite para advertências
   const myOcorr = (DB.ocorrencias||[]).filter(o=>Number(o.colaboradorId)===Number(u.id))
