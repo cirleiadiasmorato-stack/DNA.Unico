@@ -283,7 +283,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     <div id="metaWrap" class="f">
       <span class="hint" id="metaHint"></span>
       <label for="portfolio">Quantidade de portfólios</label><input type="number" id="portfolio" min="0" step="1" value="1">
-      <div class="tg" id="siteRow"><span>Site (R$ 500,00)</span><span class="sw"><input type="checkbox" id="siteChk" aria-label="Incluir site na configuração Meta"><span></span></span></div>
+      <div class="tg" id="siteRow"><span>Site (R$ 500,00 + R$ 50,00/mês de hospedagem)</span><span class="sw"><input type="checkbox" id="siteChk" aria-label="Incluir site na configuração Meta"><span></span></span></div>
     </div>
   </div>
 
@@ -318,7 +318,7 @@ const IA_CRM_USER=60, IA_USER=40, CRM_USER=20;
 const BAS_PDV_LOJA=50; /* PDV lateral opcional no Básico e no Profissional: R$ 500 implantação + R$ 50/loja/mês */
 const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários */
 const PDV_IMPL=500, PDV_FIRST=500, PDV_EXTRA=100, LINK=500, CAT_FIRST=990, CAT_EXTRA=149.90;
-const META_SITE=500, PORT_FIRST=300, PORT_EXTRA=200;
+const SITE_HOST=50, META_SITE=500, PORT_FIRST=300, PORT_EXTRA=200;
 const MAX_DESC=20, MAX_DESC_IND=30, IND_MIN=3, MAX_DESC_MENS=50;
 const IND=[];
 const indQtd=()=>Math.min(20,Math.max(IND_MIN,parseInt(document.getElementById("indic").value)||0));
@@ -377,7 +377,7 @@ function compute(k){
   return {k,L,U,p,t,ia,crm,items,extras,sub,desc,rede,loja:rede/L,dia:rede/L/30,impl:impl+pI,implPlano:impl,pdvI:pI,bPDV,implLoja:(impl+pI)/L,pct:Math.round((1-impl/p.tab)*1000)/10,locked:want<floor-0.005};
 }
 const metaLbl=M=>M.site&&M.port?"Site + portfólio Meta":M.site?"Site":"Portfólio Meta";
-function metaInfo(){const n=parseInt($("portfolio").value);const q=Math.max(S.meta==="nao"?1:0,isNaN(n)?1:n);const port=q?PORT_FIRST+PORT_EXTRA*(q-1):0;const site=$("siteChk").checked?META_SITE:0;return {q,port,site,tot:site+port}}
+function metaInfo(){const n=parseInt($("portfolio").value);const q=Math.max(S.meta==="nao"?1:0,isNaN(n)?1:n);const port=q?PORT_FIRST+PORT_EXTRA*(q-1):0;const site=$("siteChk").checked?META_SITE:0;return {q,port,site,host:site?SITE_HOST:0,tot:site+port}}
 function renderUTab(U){const cur=tier(U);let prev=0;const cells=TIERS.map(t=>{const lo=prev+1;prev=t[0];return `<div class="${cur===t?"on":""}"><span>${lo===t[0]?t[0]:lo+"–"+t[0]} us.</span><b>${brl(t[1])}</b></div>`});cells.push(`<div class="${cur?"":"on"}"><span>21+ us.</span><b>+ R$ 35/us.</b></div>`);$("utab").innerHTML=cells.join("")}
 
 /* ---------- ícones ---------- */
@@ -484,7 +484,7 @@ function render(){
       <div class="pills">${pillsOf(x).map(y=>`<span class="pill">${y}</span>`).join("")}</div>
       <div class="note">${noteOf(x)}</div></article>`;
   const metaBox=M.tot>0?`<div class="meta"><div class="plus">+</div><div style="flex:1"><h3 style="display:flex;justify-content:space-between;gap:6pt"><span>Configuração Meta</span><span>${brl(M.tot)}</span></h3>
-      <div style="margin-top:3pt">${M.site?`<div class="ln"><span>Site</span><b>${brl(M.site)}</b></div>`:""}${M.port?`<div class="ln"><span>Portfólio${M.q>1?` · ${M.q} unidades`:""}</span><b>${brl(M.port)}</b></div>`:""}</div><p style="margin-top:2pt">Pagamento único.</p></div></div>`:"";
+      <div style="margin-top:3pt">${M.site?`<div class="ln"><span>Site</span><b>${brl(M.site)}</b></div><div class="ln"><span>Hospedagem do site</span><b>${brl(M.host)}/mês</b></div>`:""}${M.port?`<div class="ln"><span>Portfólio${M.q>1?` · ${M.q} unidades`:""}</span><b>${brl(M.port)}</b></div>`:""}</div><p style="margin-top:2pt">Pagamento único${M.host?`, exceto a hospedagem do site, cobrada mensalmente`:""}.</p></div></div>`:"";
   const extraBox0=`<div class="extra"><div class="plus">+</div><div><h3>Cobrados à parte, conforme consumo</h3><p><b>Tokens da IA</b> (OpenAI) e <b>tarifas da Meta</b> não estão inclusos na mensalidade e são faturados separadamente, de acordo com o volume de uso.</p></div></div>`;
   const extraBox=M.tot>0?`<div class="botrow">${metaBox}${extraBox0.replace("Cobrados à parte, conforme consumo","Cobrados à parte").replace("não estão inclusos na mensalidade e são faturados separadamente, de acordo com o volume de uso.","conforme o volume de uso.")}</div>`:extraBox0;
   if(R.length===1){const x=R[0];
@@ -547,6 +547,7 @@ function render(){
   conds.push(`Proposta dimensionada para ${lojasTxt} e ${usTxt}. Mensalidade base em contrato anual.`);
   conds.push("Caso seja necessário aumentar ou diminuir a quantidade de usuários ou lojas, o valor será reajustado conforme a necessidade.");
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
+  if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente, além do pagamento único do site.`);
   if(M.tot>0)conds.push(M.site?`${M.port?"Site e portfólio Meta cobrados":"Site cobrado"} em pagamento único (${brl(M.tot)}).`:`Portfólio Meta${M.q>1?` (${M.q} unidades)`:""} cobrado em pagamento único (${brl(M.tot)}).`);
   conds.push("Tokens da IA (OpenAI) e tarifas da Meta são cobrados à parte, conforme consumo.");
   conds.push("Investimento diário calculado sobre a mensalidade por loja dividida por 30 dias.");
@@ -566,7 +567,7 @@ function render(){
 
   const tot=pages.length;
   $("sheets").innerHTML=pages.map((f,i)=>f(i+1,tot)).join("");
-  $("sum").innerHTML=R.map(x=>`<div><span>${x.p.n}</span><b>${brl(x.rede)}/mês</b></div><div><span>&nbsp;&nbsp;Implantação</span><b>${brl(x.impl)}</b></div>`).join("")+(M.tot>0?`<div><span>${metaLbl(M)}</span><b>${brl(M.tot)}</b></div>`:"")+`<div><span>Páginas</span><b>${tot}</b></div>`;
+  $("sum").innerHTML=R.map(x=>`<div><span>${x.p.n}</span><b>${brl(x.rede)}/mês</b></div><div><span>&nbsp;&nbsp;Implantação</span><b>${brl(x.impl)}</b></div>`).join("")+(M.tot>0?`<div><span>${metaLbl(M)}</span><b>${brl(M.tot)}</b></div>`:"")+(M.host?`<div><span>Hospedagem do site</span><b>${brl(M.host)}/mês</b></div>`:"")+`<div><span>Páginas</span><b>${tot}</b></div>`;
   ajustarPaginas();
   fit();
 }
