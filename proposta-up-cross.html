@@ -278,13 +278,13 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 <aside class="panel" id="panel">
   <div class="brand"><img id="pLogo" alt="Grupo Único"></div>
 
-  <div class="grp"><h2>Dados do cliente</h2>
-    <div class="f"><label for="cliente">Cliente</label><input type="text" id="cliente" placeholder="Nome do cliente"></div>
+  <div class="grp"><h2>Dados da empresa</h2>
+    <div class="f"><label for="cliente">Empresa</label><input type="text" id="cliente" placeholder="Nome da empresa"></div>
     <div class="two">
       <div class="f"><label for="cnpj">CNPJ</label><input type="text" id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></div>
       <div class="f"><label for="ac">A/C (contato)</label><input type="text" id="ac" placeholder="Nome do contato"></div>
     </div>
-    <div class="f"><span class="lab">Logo do cliente</span>
+    <div class="f"><span class="lab">Logo da empresa</span>
       <label class="logo-drop" for="logo"><span class="logo-prev" id="logoPrev">?</span><span class="btnlite">Escolher imagem</span><input type="file" id="logo" accept="image/*"></label>
     </div>
     <div class="f"><label for="consultor">Consultor (Sucesso do Cliente)</label><input type="text" id="consultor" placeholder="Seu nome"></div>
@@ -465,7 +465,7 @@ $("limpar").addEventListener("click",()=>{S.sel.clear();renderList();render()});
 $("metaTar").addEventListener("change",()=>{S.metaTouched=true;render()});
 
 /* ---------- proposta ---------- */
-function clogoInner(){const c=$("cliente").value.trim()||"Cliente";return S.logo?`<img src="${S.logo}" alt="">`:`<span class="ph">${esc(c.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase()||c[0])}</span>`}
+function clogoInner(){const c=$("cliente").value.trim()||"Empresa";return S.logo?`<img src="${S.logo}" alt="">`:`<span class="ph">${esc(c.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase()||c[0])}</span>`}
 function cardHTML(id){const x=SVC[id],L=line(id);
   const tags=[L.impl>0?`<span class="ptag">Implantação<b>${brl(L.impl)}</b></span>`:"",L.mens>0?`<span class="ptag">Mensalidade<b>${brl(L.mens)}</b></span>`:""].join("");
   const side=[x.nao?`<div class="k">NÃO INCLUI</div><p>${x.nao.map(esc).join("<br>")}</p>`:"",x.antes?`<div class="k">PRÉ-REQUISITOS</div><p>${esc(x.antes)}</p>`:"",x.req?`<div class="k">NECESSÁRIO</div><p>${esc(x.req)}</p>`:"",x.prazo?`<div class="k">PRAZO DE IMPLANTAÇÃO</div><p>${esc(x.prazo)}</p>`:"",x.cat?`<div class="k">PEDIDOS</div><p>${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede (2 lojas = 400). Excedentes pela faixa do total da rede: R$ 1,00 até 500, R$ 0,80 de 501 a 1.000 e R$ 0,50 acima de 1.000. Excedentes por faixa progressiva: R$ 1,00 (201 a 500), R$ 0,80 (501 a 1.000) e R$ 0,50 (acima de 1.000).</p>`:""].join("");
@@ -474,7 +474,7 @@ function cardHTML(id){const x=SVC[id],L=line(id);
 
 function render(){
   const ids=selIds(), L=ids.map(line);
-  const cli=$("cliente").value.trim()||"Cliente",CLI=esc(cli),cnpj=$("cnpj").value.trim(),ac=$("ac").value.trim(),cons=$("consultor").value.trim();
+  const cli=$("cliente").value.trim()||"Empresa",CLI=esc(cli),cnpj=$("cnpj").value.trim(),ac=$("ac").value.trim(),cons=$("consultor").value.trim();
   const tImpl=L.reduce((s,x)=>s+x.impl,0),tMens=L.reduce((s,x)=>s+x.mens,0);
   const header=()=>`<div class="top"><img class="l" src="${LOGO_HEAD}" alt=""><span class="who">${CLI}</span><span class="r">${S.logo?`<img src="${S.logo}" alt="">`:""}</span></div>`;
   const foot=(t,n,tot)=>`<div class="foot"><span><b>Grupo Único Contato</b> · Proposta de Expansão</span><span>${t} · ${String(n).padStart(2,"0")} / ${String(tot).padStart(2,"0")}</span></div>`;
@@ -583,7 +583,7 @@ $("dl").addEventListener("click",async()=>{
       const c=await html2canvas(list[i],{scale:2.5,useCORS:true,backgroundColor:"#ffffff",logging:false});
       if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,595.28,841.89);
     }
-    const nm=($("cliente").value.trim()||"Cliente").replace(/[\\/:*?"<>|]/g,"");
+    const nm=($("cliente").value.trim()||"Empresa").replace(/[\\/:*?"<>|]/g,"");
     const url=URL.createObjectURL(pdf.output("blob"));const a=document.createElement("a");a.href=url;a.download=`Proposta de Expansão - ${nm}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     btn.textContent="PDF baixado";$("dlMsg").hidden=true;
   }catch(err){console.error(err);btn.textContent="Erro ao gerar o PDF";$("dlMsg").textContent="Não foi possível gerar o PDF. Recarregue a página e tente de novo.";$("dlMsg").hidden=false}
