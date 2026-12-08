@@ -288,7 +288,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 
   <div class="grp"><h2>Descontos (opcional)</h2>
     <div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="0" step="1" value="0">
-      <span class="hint">Desconto máximo na implantação: 20%. Com 3 indicações, libera até 30%.</span>
+      <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
       <div id="indList" style="display:grid;gap:8px"></div></div>
     <div id="discList" style="display:grid;gap:12px"></div>
   </div>
@@ -318,7 +318,9 @@ const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários
 const PDV_IMPL=500, PDV_FIRST=500, PDV_EXTRA=100, LINK=500, CAT_FIRST=990, CAT_EXTRA=149.90;
 const META_SITE=500, PORT_FIRST=300, PORT_EXTRA=200;
 const MAX_DESC=20, MAX_DESC_IND=30, IND_MIN=3, MAX_DESC_MENS=50;
-const indicacoes=()=>Math.max(0,parseInt(document.getElementById("indic").value)||0);
+const IND=[];
+const indQtd=()=>Math.min(20,Math.max(0,parseInt(document.getElementById("indic").value)||0));
+const indicacoes=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&(x.n||"").trim()&&(x.t||"").replace(/\D/g,"").length>=10).length;
 const maxDesc=()=>indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
 const CAT_LOJA=190, CAT_FRANQ=200, CAT_FAIXAS=[[200,500,1],[500,1000,0.8],[1000,Infinity,0.5]];
 /* pedidos inclusos: 200 por loja, somados na rede; excedentes pela faixa do total de pedidos da rede */
@@ -606,9 +608,8 @@ function renderDiscList(R){
       </div>`).join("")}
   document.querySelectorAll('#discList [data-t="di_"]').forEach(i=>{const m=maxDesc();i.max=m;if(+i.value>m){i.value=m;S.di_[i.dataset.k]=m}});
 }
-const IND=[];
 function renderInd(){
-  const n=Math.min(indicacoes(),20),L=$("indList");
+  const n=indQtd(),L=$("indList");
   L.innerHTML=Array.from({length:n},(_,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-i="${i}" data-f="n" placeholder="Indicador ${i+1} · nome" aria-label="Nome do indicador ${i+1}" value="${esc((IND[i]||{}).n||"")}"><input type="tel" data-i="${i}" data-f="t" placeholder="Telefone" aria-label="Telefone do indicador ${i+1}" value="${esc((IND[i]||{}).t||"")}"></div>`).join("");
 }
 $("indic").addEventListener("input",renderInd);
