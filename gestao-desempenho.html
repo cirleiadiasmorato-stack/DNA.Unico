@@ -694,7 +694,10 @@ tr:hover td { background:var(--gray-50); }
         </div>
       </div>
       <div class="card" id="gmd-card-ocorr">
-        <div class="card-title">📋 Observações e Ocorrências</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin:0">📋 Observações e Ocorrências</div>
+          <button id="gmd-btn-ocorr" class="btn btn-primary-sm" style="display:none" onclick="toggleFormOcorr()">✏️ Registrar minha observação</button>
+        </div>
         <div id="gmd-ocorrencias">
           <p class="text-muted" style="padding:16px">Nenhuma observação registrada.</p>
         </div>
@@ -711,7 +714,8 @@ tr:hover td { background:var(--gray-50); }
             </div>
             <input type="file" id="gmd-ocorr-file" style="display:none" onchange="onOcorrFileSelect(this)">
           </div>
-          <div style="text-align:right">
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn btn-outline btn-sm" onclick="toggleFormOcorr()">Cancelar</button>
             <button class="btn btn-primary-sm" onclick="salvarOcorrenciaColaborador()">Registrar Observação</button>
           </div>
         </div>
@@ -4312,9 +4316,11 @@ function removerBibDoc(id) {
 // ===================== MEU DESEMPENHO (GESTOR) =====================
 function renderMeuDesempenho() {
   const u = DB.currentUser;
-  // Formulário de observação: visível só para colaboradores — definido logo no início
+  // Botão de registrar observação: visível só para colaboradores
+  const btnOcorr = document.getElementById('gmd-btn-ocorr');
+  if (btnOcorr) btnOcorr.style.display = (u.perfil === 'admin' || u.perfil === 'gestor') ? 'none' : '';
   const formColInit = document.getElementById('gmd-ocorr-form-col');
-  if (formColInit) formColInit.style.display = (u.perfil === 'admin' || u.perfil === 'gestor') ? 'none' : '';
+  if (formColInit) formColInit.style.display = 'none';
   const avs = DB.avaliacoes.filter(a => Number(a.colaboradorId) === Number(u.id))
     .sort((a, b) => b.ciclo.localeCompare(a.ciclo));
   const ultima = avs.length ? avs[0] : null;
@@ -4635,6 +4641,12 @@ function aceitarAvaliacao(id) {
   saveDB();
   renderAvaliacoes();
   alert('Avaliação aceita com sucesso!');
+}
+
+function toggleFormOcorr() {
+  const form = document.getElementById('gmd-ocorr-form-col');
+  if (!form) return;
+  form.style.display = form.style.display === 'none' ? '' : 'none';
 }
 
 let _ocorrFileData = null;
