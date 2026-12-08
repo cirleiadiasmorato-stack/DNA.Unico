@@ -19,6 +19,7 @@ body{font-family:var(--f);color:var(--ink);background:#E9ECF4}
 .panel{background:var(--navy);color:#fff;overflow-y:auto;padding:22px 22px 40px;display:flex;flex-direction:column;gap:18px}
 .panel .brand img{height:38px}
 .panel h2{font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--lime);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.panel summary{cursor:pointer;list-style:none}.panel summary::-webkit-details-marker{display:none}.panel summary h2::after{content:"+";margin-left:auto;font-size:18px;line-height:1}.panel details[open] summary h2::after{content:"–"}
 .panel h2::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--lime)}
 .grp{display:grid;gap:10px;padding-bottom:18px;border-bottom:1px solid #26336B}
 .f{display:grid;gap:5px}
@@ -286,18 +287,17 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     </div>
   </div>
 
-  <div class="grp"><h2>Descontos (opcional)</h2>
-    <div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" value="3">
-      <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
-      <div id="indList" style="display:grid;gap:8px"></div></div>
-    <div id="discList" style="display:grid;gap:12px"></div>
-  </div>
-
-
   <div class="grp"><h2>Consulta · Tabela por usuários</h2>
     <div class="utab" id="utab"></div>
     <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. Acima de 20 usuários: R$ 1.299,00 + R$ 35,00 por usuário a mais. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
   </div>
+
+  <div class="grp"><details id="descDet"><summary><h2>Descontos (opcional)</h2></summary>
+    <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" value="3">
+      <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
+      <div id="indList" style="display:grid;gap:8px"></div></div>
+    <div id="discList" style="display:grid;gap:12px"></div></div>
+  </details></div>
 
   <div class="sum" id="sum"></div>
   <p class="warn" id="dlMsg" hidden></p>
