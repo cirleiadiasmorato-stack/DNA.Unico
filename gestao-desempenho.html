@@ -4316,9 +4316,9 @@ function removerBibDoc(id) {
 // ===================== MEU DESEMPENHO (GESTOR) =====================
 function renderMeuDesempenho() {
   const u = DB.currentUser;
-  // Botão de registrar observação: visível só para colaboradores
+  // Botão de registrar observação: visível para todos
   const btnOcorr = document.getElementById('gmd-btn-ocorr');
-  if (btnOcorr) btnOcorr.style.display = (u.perfil === 'admin' || u.perfil === 'gestor') ? 'none' : '';
+  if (btnOcorr) btnOcorr.style.display = '';
   const formColInit = document.getElementById('gmd-ocorr-form-col');
   if (formColInit) formColInit.style.display = 'none';
   const avs = DB.avaliacoes.filter(a => Number(a.colaboradorId) === Number(u.id))
