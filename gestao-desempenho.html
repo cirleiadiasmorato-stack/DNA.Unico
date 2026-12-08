@@ -3515,7 +3515,10 @@ function verEvolucaoColaborador(colId) {
             <div style="font-size:11px;color:var(--gray-500)">${tipoLabel[d.tipo]||d.tipo} · ${d.data||'—'} · ${d.nomeArquivo||'Sem arquivo'}</div>
           </div>
         </div>
-        ${d.dados?`<a href="${d.dados}" download="${d.nomeArquivo||d.descricao}" class="btn btn-primary-sm">⬇ Baixar</a>`:`<button class="btn btn-outline btn-sm" onclick="carregarEAbrirDoc(${d.id}, this)">📂 Carregar</button>`}
+        <div style="display:flex;gap:6px;align-items:center">
+          ${d.dados?`<a href="${d.dados}" download="${d.nomeArquivo||d.descricao}" class="btn btn-primary-sm">⬇ Baixar</a>`:`<button class="btn btn-outline btn-sm" onclick="carregarEAbrirDoc(${d.id}, this)">📂 Abrir</button>`}
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0" title="Reenviar arquivo para o servidor">📤 <input type="file" style="display:none" onchange="reenviarArquivoDoc(${d.id}, this)"></label>
+        </div>
       </div>`).join('')
     : '<p class="text-muted" style="padding:12px 0;font-size:13px">Nenhum documento anexado ainda.</p>';
 
@@ -4198,6 +4201,25 @@ function carregarEAbrirDoc(id, btn) {
     alert('Erro ao carregar o arquivo.');
     if (btn) { btn.textContent = '📂 Carregar'; btn.disabled = false; }
   });
+}
+
+function reenviarArquivoDoc(id, input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > MAX_FILE) { alert('Arquivo muito grande. Máximo: 700 KB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dados = e.target.result;
+    const nomeArquivo = file.name;
+    // Atualiza no DB local
+    const d = (DB.documentos||[]).find(x=>x.id===id);
+    if (d) { d.dados = dados; d.nomeArquivo = nomeArquivo; }
+    // Salva no Firestore diretamente
+    fsdb.collection('dados').doc('doc_' + id).set({ dados, nomeArquivo })
+      .then(() => { alert('Arquivo enviado com sucesso!'); saveDB(); })
+      .catch(e => alert('Erro ao enviar: ' + e.message));
+  };
+  reader.readAsDataURL(file);
 }
 
 function carregarEAbrirBibDoc(id) {
