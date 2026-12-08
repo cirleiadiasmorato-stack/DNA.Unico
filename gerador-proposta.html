@@ -290,7 +290,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
   <div class="grp"><h2>Descontos (opcional)</h2>
     <div id="discList" style="display:grid;gap:12px"></div>
     <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
-      <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" value="3">
+      <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" placeholder="3">
         <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
         <div id="indList" style="display:grid;gap:8px"></div></div></div>
     </details>
@@ -615,7 +615,7 @@ function renderInd(){
   L.innerHTML=Array.from({length:n},(_,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-i="${i}" data-f="n" placeholder="Indicador ${i+1} · nome" aria-label="Nome do indicador ${i+1}" value="${esc((IND[i]||{}).n||"")}"><input type="tel" data-i="${i}" data-f="t" placeholder="Telefone" aria-label="Telefone do indicador ${i+1}" value="${esc((IND[i]||{}).t||"")}"></div>`).join("");
 }
 $("indic").addEventListener("input",renderInd);
-$("indic").addEventListener("change",()=>{const v=parseInt($("indic").value);if(!(v>=IND_MIN))$("indic").value=IND_MIN;if(v>20)$("indic").value=20;renderInd()});
+$("indic").addEventListener("change",()=>{const v=parseInt($("indic").value);if($("indic").value!==""){if(!(v>=IND_MIN))$("indic").value=IND_MIN;if(v>20)$("indic").value=20}renderInd()});
 renderInd();
 $("indList").addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;if(t.dataset.f==="t"){let v=t.value.replace(/\D/g,"").slice(0,11);v=v.length>10?v.replace(/^(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3"):v.length>6?v.replace(/^(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):v.length>2?v.replace(/^(\d{2})(\d+)/,"($1) $2"):v;t.value=v}(IND[i]=IND[i]||{})[t.dataset.f]=t.value});
 $("discList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;if(t.dataset.t==="di_"&&+t.value>maxDesc())t.value=maxDesc();if(t.dataset.t==="dm"&&+t.value>MAX_DESC_MENS)t.value=MAX_DESC_MENS;if(+t.value<0)t.value=0;S[t.dataset.t][t.dataset.k]=t.value;});
