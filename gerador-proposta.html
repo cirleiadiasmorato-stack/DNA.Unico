@@ -287,17 +287,19 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     </div>
   </div>
 
+  <div class="grp"><h2>Descontos (opcional)</h2>
+    <div id="discList" style="display:grid;gap:12px"></div>
+    <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
+      <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" value="3">
+        <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
+        <div id="indList" style="display:grid;gap:8px"></div></div></div>
+    </details>
+  </div>
+
   <div class="grp"><h2>Consulta · Tabela por usuários</h2>
     <div class="utab" id="utab"></div>
     <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. Acima de 20 usuários: R$ 1.299,00 + R$ 35,00 por usuário a mais. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
   </div>
-
-  <div class="grp"><details id="descDet"><summary><h2>Descontos (opcional)</h2></summary>
-    <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" value="3">
-      <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
-      <div id="indList" style="display:grid;gap:8px"></div></div>
-    <div id="discList" style="display:grid;gap:12px"></div></div>
-  </details></div>
 
   <div class="sum" id="sum"></div>
   <p class="warn" id="dlMsg" hidden></p>
