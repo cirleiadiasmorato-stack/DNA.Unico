@@ -612,7 +612,7 @@ function renderDiscList(R){
 }
 function renderInd(){
   const n=indQtd(),L=$("indList");
-  L.innerHTML=Array.from({length:n},(_,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-i="${i}" data-f="n" placeholder="Indicador ${i+1} · nome" aria-label="Nome do indicador ${i+1}" value="${esc((IND[i]||{}).n||"")}"><input type="tel" data-i="${i}" data-f="t" placeholder="Telefone" aria-label="Telefone do indicador ${i+1}" value="${esc((IND[i]||{}).t||"")}"></div>`).join("");
+  L.innerHTML=Array.from({length:n},(_,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" autocomplete="off" data-i="${i}" data-f="n" placeholder="Indicador ${i+1} · nome" aria-label="Nome do indicador ${i+1}" value="${esc((IND[i]||{}).n||"")}"><input type="text" inputmode="tel" autocomplete="off" data-i="${i}" data-f="t" placeholder="Telefone" aria-label="Telefone do indicador ${i+1}" value="${esc((IND[i]||{}).t||"")}"></div>`).join("");
 }
 $("indic").addEventListener("input",renderInd);
 $("indic").addEventListener("change",()=>{const v=parseInt($("indic").value);if($("indic").value!==""){if(!(v>=IND_MIN))$("indic").value=IND_MIN;if(v>20)$("indic").value=20}renderInd()});
