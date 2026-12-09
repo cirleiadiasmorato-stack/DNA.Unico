@@ -309,7 +309,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 
   <div class="grp"><details><summary><h2>Consulta · Integrações com ERP</h2></summary>
     <div style="display:grid;gap:10px;margin-top:12px">
-      <div class="f"><span class="lab">ERP · Orçamentos</span><span class="hint">Alpha 7 · Trier · Automatiza · HOS · Vetor · Fórmula Certa · Intuitive</span></div>
+      <div class="f"><span class="lab">ERP · Orçamentos</span><span class="hint">Alpha 7 · Trier · Automatiza · HOS · Vetor · Fórmula Certa · Intuictive</span></div>
       <div class="f"><span class="lab">ERP · PDV Lateral</span><span class="hint">Alpha 7 · Trier · Automatiza · Vetor · HOS</span></div>
       <div class="f"><span class="lab">ERP · Catálogo</span><span class="hint">Alpha 7 · Trier · Automatiza · Vetor · HOS</span></div>
       <span class="hint">Somente para consulta, não entra na proposta.</span>
@@ -398,8 +398,8 @@ const SVC={
   int:"Categoria no cardápio: 01 Implantações (Integração com ERP) e 06 Adesões; responsável: Time de Programação. Na tabela 2027 entra como Extensão ERP. Ficha: implantação (Extensão ERP) em pagamento único, R$ 500,00 (Nexu: Implantação Integração; financeiro: Implantação Integração Alpha 7); mensalidade por loja, R$ 50,00 (Nexu: Mensalidade Integração ERP; financeiro: Adesão Integração ERP ou Adesão Banco ERP). Não vende sozinho: só com a plataforma Único. Fidelidade a definir. Desconto só com aprovação comercial (tabela 2026)."},
  catalogo:Object.assign({n:"Catálogo"},CAT("ERP da farmácia")),
  erporc:{n:"ERP — Orçamento",s:"Importação de orçamentos do ERP",st:"Operando",cob:"Implantação R$ 500,00 (pagamento único) + Mensalidade R$ 50,00 por loja",un:"loja",di:500,dm:50,faz:["Importa os orçamentos do ERP da farmácia para a plataforma Único"],antes:"Plataforma Único ativa.",req:`Do parceiro: credencial do ERP, direto com o fornecedor do ERP. ${TEC}`},
- intuitive:{n:"Integração Intuitive — Orçamento",s:"Orçamentos do Intuitive na plataforma, para farmácias de manipulação",st:"Operando",cob:"Sem cobrança",semCob:true,
-  faz:["Integra os orçamentos do Intuitive, sistema de farmácia de manipulação, à plataforma Único"],antes:"Plataforma Único ativa.",req:"Para farmácias de manipulação que usam o Intuitive."},
+ intuitive:{n:"Integração Intuictive — Orçamento",s:"Orçamentos do Intuictive na plataforma, para farmácias de manipulação",st:"Operando",cob:"Sem cobrança",semCob:true,
+  faz:["Integra os orçamentos do Intuictive, sistema de farmácia de manipulação, à plataforma Único"],antes:"Plataforma Único ativa.",req:"Para farmácias de manipulação que usam o Intuictive."},
  linkpag:{n:"Link de Pagamento",s:"Cobrança via link no WhatsApp",st:"Operando",cob:"Implantação (pagamento único) + Mensalidade por loja",un:"loja",di:500,dm:50,
   faz:["Gera link de pagamento para cobrar durante o atendimento","Adquirentes: PagSeguro, PaggPix, Cielo e Getnet"],
   antes:"Plataforma Único ativa.",
