@@ -302,8 +302,8 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
       <div class="f"><label for="data">Data</label><input type="date" id="data"></div>
       <div class="f"><label for="validade">Validade</label><input type="date" id="validade"></div>
     </div>
-    <div class="f"><label for="lojasRede">Lojas da rede</label><input type="number" id="lojasRede" min="1" step="1" placeholder="1" value="1">
-      <span class="hint">Usado no Resumo do investimento: divide o valor total por loja e por dia (30 dias).</span>
+    <div class="f"><label for="lojasRede">Lojas da rede</label><input type="number" id="lojasRede" min="1" step="1" placeholder="Automático">
+      <span class="hint">Deixe vazio para usar a maior quantidade de lojas dos serviços marcados. Divide o total por loja e por dia (30 dias) no Resumo do investimento.</span>
     </div>
   </div>
 
@@ -604,7 +604,7 @@ function render(){
   if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações${temExc?`, exceto ${exc}`:""}.`);
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
   const dlineH=ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%${temExc?` sobre ${brl(tBase)} (não incide sobre ${exc})`:""}</span><b>− ${brl(dVal)}</b></div>`:"";
-  const LJ=Math.max(1,parseInt($("lojasRede").value)||1),pl=LJ>1?` para ${LJ} lojas`:"";
+  const LJm=parseInt($("lojasRede").value),LJa=L.reduce((m,x)=>Math.max(m,SVC[x.id].implLoja?lojasQ(x.id):SVC[x.id].un==="loja"?(x.q||0):0),1),LJ=LJm>0?LJm:LJa,pl=LJ>1?` para ${LJ} lojas`:"";
   const icard=(cls,label,tot,sub,pill)=>`<div class="xc${cls}"><span class="xl">${label}</span><b class="xv">${brl(tot/LJ)}<i>/loja${cls.trim()==="d"?"/mês":""}</i></b><span class="xs">${sub}</span>${tot>0?`<div class="xp"><b>${brl(tot/LJ/30)}</b><span>${pill}</span></div>`:""}</div>`;
   const totsH=ids.length?`<div class="xinv">${icard("","IMPLANTAÇÃO · PAGAMENTO ÚNICO",tImpl,`${brl(tImpl)} em pagamento único${pl}`,"implantação por loja,<br>por dia (÷ 30)")}${icard(" d","MENSALIDADE ADICIONAL",tMens,`${brl(tMens)}/mês${pl}`,"investimento diário<br>por loja")}</div>`:"";
   const condsH=`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`;
