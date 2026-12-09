@@ -263,7 +263,8 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 .t4 td{height:25pt;font-size:9.5pt;border-bottom:.75pt solid #EEF0F6;padding:3pt 10pt;text-align:right;white-space:nowrap}
 .t4 td:first-child{text-align:left;font-weight:700;white-space:normal}
 .t4 th{text-align:right}.t4 th:first-child{text-align:left}
-.t4 td small{display:block;font-size:7.5pt;color:var(--muted);font-weight:400}
+.t4 td small{display:block;font-size:7.5pt;color:var(--muted);font-weight:400;white-space:normal;line-height:1.3}
+.t4{table-layout:fixed;width:100%}.t4 th:nth-child(1){width:33%}.t4 th:nth-child(2){width:28%}.t4 th:nth-child(3){width:39%}
 .dline{display:flex;justify-content:space-between;gap:10pt;margin-top:10pt;padding-top:6pt;border-top:.75pt dashed #9AA3C7;font-size:9.5pt;color:var(--navy)}.dline b{white-space:nowrap}
 .tots{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:12pt}
 .tot{background:var(--navy);color:#fff;border-radius:10pt;padding:12pt 14pt}
@@ -582,10 +583,6 @@ function render(){
 
   // investimento
   const row=x=>{const s=SVC[x.id];return `<tr><td>${esc(s.n)}</td><td>${x.impl>0?brl(x.impl):s.semCob?"Sem cobrança":s.opt&&optK(x.id).p==null?"Sob consulta":"—"}${s.cat?`<small>1ª loja ${brl(CAT_IMPL[0])}${x.q>1?` + ${x.q-1} × ${brl(CAT_IMPL[1])}`:""} + CRM ${brl(CAT_CRM_IMPL)} + IA ${brl(CAT_IA_IMPL)}</small>`:""}${s.implLoja&&x.impl>0?`<small>${lojasQ(x.id)} ${lojasQ(x.id)>1?"lojas":"loja"} × ${brl(x.impl/lojasQ(x.id))}</small>`:""}${s.niv?`<small>${s.niv.map((k,i)=>[k,nivQ(x.id,i)]).filter(y=>y[1]>0).map(([k,q])=>`${q} × ${k.k} (${brl(k.p)})`).join(" + ")}</small>`:""}${s.porQ&&x.q>1?`<small>${x.q} ${esc(s.un)}s × ${brl(x.impl/x.q)}</small>`:""}${s.opt?`<small>Pacote ${optK(x.id).k}${optK(x.id).p!=null&&x.q>1?` · ${x.q} turmas × ${brl(optK(x.id).p)}`:""}</small>`:""}</td><td>${x.mens>0?brl(x.mens):s.semCob?"Sem cobrança":"—"}${s.cat?`<small>${x.q} ${x.q>1?"lojas":"loja"} × ${brl(CAT_LOJA)} + integração ERP ${brl(CAT_ERP)} por loja + CRM e IA: ${catU(x.id)} ${catU(x.id)>1?"usuários":"usuário"} × ${brl(CAT_USER)}</small>`:""}${s.pkg?`<small>${pkgT(x.id,s.pkg[pkgI(x.id)]).r}</small>`:""}${s.ex!=null&&x.q>0?`<small>Base ${brl(x.unit)} + ${x.q} ${x.q>1?"lojas adicionais":"loja adicional"} × ${brl(s.ex)}</small>`:""}${s.tabUser?`<small>${x.q} ${x.q>1?"usuários":"usuário"}, conforme a tabela por usuário</small>`:""}${s.ex==null&&!s.tabUser&&!s.cat&&x.mens>0&&x.q>1?`<small>${s.tier?`1ª loja ${brl(s.tier[0])} + ${x.q-1} ${x.q-1>1?"adicionais":"adicional"} × ${brl(s.tier[1])}`:`${x.q} ${esc(s.un||"un.")}${x.q>1&&s.un?"s":""} × ${brl(x.unit)}`}</small>`:""}</td></tr>`};
-  const LAST=10,OTHER=22,rest=L.slice(),chunks=[];
-  while(rest.length>OTHER)chunks.push(rest.splice(0,OTHER));
-  if(rest.length>LAST)chunks.push(rest.splice(0));
-  chunks.push(rest);
   const conds=["Implantações e serviços avulsos em pagamento único.","Mensalidades adicionais ao contrato atual do Sistema Único."];
   if(ids.some(id=>/OpenAI|token/i.test((SVC[id].req||"")+(SVC[id].antes||""))))conds.push("Tokens da IA (OpenAI) são cobrados à parte, conforme consumo.");
   if(ids.includes("disparo")||ids.includes("migracao")||$("metaTar").checked)conds.push("Custos de disparo e tarifas da Meta são pagos pelo cliente direto à Meta, conforme consumo.");
@@ -598,13 +595,33 @@ function render(){
   if(ids.some(id=>SVC[id].prazo))conds.push("Prazos de implantação contam a partir do envio dos dados e do cumprimento dos pré-requisitos.");
   if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações${temExc?`, exceto ${exc}`:""}.`);
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
+  const dlineH=ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%${temExc?` sobre ${brl(tBase)} (não incide sobre ${exc})`:""}</span><b>− ${brl(dVal)}</b></div>`:"";
+  const totsH=ids.length?`<div class="tots"><div class="tot"><span>TOTAL IMPLANTAÇÃO · PAGAMENTO ÚNICO</span><b>${brl(tImpl)}</b></div><div class="tot l"><span>TOTAL MENSAL ADICIONAL</span><b>${brl(tMens)}</b></div></div>`:"";
+  const condsH=`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+  const headI1=`<div class="eye">Investimento</div><h1>Resumo do <span class="hl">investimento</span></h1>`,headIC=`<div class="eye">Investimento</div>`;
+  const theadH=`<tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>`;
+  const chunks=[];
+  if(!ids.length)chunks.push([]);
+  else{
+    const mb2=$("measBd"),K=4/3,AVn=(780-93)*K,AVl=(698-93)*K,m=h=>{mb2.innerHTML=h;return mb2.offsetHeight};
+    const hH1=m(headI1),hHC=m(headIC),hT=m(`<table class="t t4">${theadH}</table>`);
+    mb2.innerHTML=`<table class="t t4">${theadH}${L.map(row).join("")}</table>`;const rh=[...mb2.querySelectorAll("tr")].slice(1).map(r=>r.offsetHeight);
+    const hExtra=m(dlineH+totsH+condsH);mb2.innerHTML="";
+    let i=0;
+    while(true){
+      const head=chunks.length?hHC:hH1,sum=rh.slice(i).reduce((a,b)=>a+b,0);
+      if(head+hT+sum+hExtra<=AVl){chunks.push(L.slice(i));break}
+      let nn=0,used=head+hT;while(i+nn<L.length&&used+rh[i+nn]<=AVn){used+=rh[i+nn];nn++}
+      if(nn===0)nn=1;
+      if(i+nn>=L.length){chunks.push(L.slice(i));chunks.push([]);break}
+      chunks.push(L.slice(i,i+nn));i+=nn;
+    }
+  }
   chunks.forEach((ch,ci)=>{const last=ci===chunks.length-1;
     pages.push((n,tot)=>`<section class="sheet">${header()}<div class="bd">
-    <div class="eye">Investimento</div>${ci?"":`<h1>Resumo do <span class="hl">investimento</span></h1>`}
-    ${ids.length&&ch.length?`<table class="t t4"><tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>${ch.map(row).join("")}</table>`:ids.length?"":`<div class="empty">Nenhum serviço selecionado. Marque os serviços no painel à esquerda.</div>`}
-    ${last&&ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%${temExc?` sobre ${brl(tBase)} (não incide sobre ${exc})`:""}</span><b>− ${brl(dVal)}</b></div>`:""}
-    ${last&&ids.length?`<div class="tots"><div class="tot"><span>TOTAL IMPLANTAÇÃO · PAGAMENTO ÚNICO</span><b>${brl(tImpl)}</b></div><div class="tot l"><span>TOTAL MENSAL ADICIONAL</span><b>${brl(tMens)}</b></div></div>`:""}
-    ${last?`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}
+    ${ci?headIC:headI1}
+    ${ids.length&&ch.length?`<table class="t t4">${theadH}${ch.map(row).join("")}</table>`:ids.length?"":`<div class="empty">Nenhum serviço selecionado. Marque os serviços no painel à esquerda.</div>`}
+    ${last?dlineH+totsH+condsH:""}
     </div>${last?`<div class="sign"><div><b>Grupo Único Contato</b><span>${cons?esc(cons)+" · ":""}Sucesso do Cliente</span></div><div><b>${CLI}</b><span>${ac?esc(ac)+" · ":""}De acordo · Data: ____ /____ /______</span></div></div>`:""}
     ${foot("Investimento",n,tot)}</section>`)});
 
