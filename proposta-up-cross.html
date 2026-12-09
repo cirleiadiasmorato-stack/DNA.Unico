@@ -355,7 +355,7 @@ const LINK=(e,art)=>({s:"Cobrança via link no WhatsApp",st:"Operando",cob:"A de
 const GIGAS=[[10,100],[15,150],[20,200],[25,250],[30,300],[35,350],[40,400],[50,450],[55,500],[60,600]]; /* [GB adicionais, valor mensal] */
 const SVC={
  gigas:{n:"Gigas adicionais",s:"Mais armazenamento para o histórico de conversas",st:"Em venda",cob:"Somente mensalidade, por pacote (sem implantação)",pkg:GIGAS,
-  faz:["Amplia o armazenamento de dados da plataforma Único Contato, que tem limite de 9,8 GB","Mantém o histórico de conversas na plataforma, sem exportar dados nem apagar mensagens antigas","Pacotes de 10 a 60 GB adicionais, com cobrança mensal recorrente e sem implantação"],
+  faz:["Amplia o armazenamento de dados da plataforma Único Contato, que tem limite de 9,8 GB","Mantém o histórico de conversas na plataforma, sem exportar dados nem apagar mensagens antigas","Cobrança mensal recorrente, sem implantação","Alternativas ao atingir o limite: exportar os dados para servidor próprio ou excluir mensagens antigas (a exclusão é irreversível)"],
   nao:["Exportação dos dados para servidor próprio, que fica por conta do cliente"],
   antes:"Plataforma Único ativa, com o limite de 9,8 GB de armazenamento.",
   req:"Solicitação formal do cliente e escolha do pacote de armazenamento."},
@@ -479,7 +479,7 @@ function cardHTML(id){const x=SVC[id],L=line(id);
   const tags=[L.impl>0?`<span class="ptag">Implantação<b>${brl(L.impl)}</b></span>`:"",L.mens>0?`<span class="ptag">Mensalidade<b>${brl(L.mens)}</b></span>`:""].join("");
   const side=[x.nao?`<div class="k">NÃO INCLUI</div><p>${x.nao.map(esc).join("<br>")}</p>`:"",x.antes?`<div class="k">PRÉ-REQUISITOS</div><p>${esc(x.antes)}</p>`:"",x.req?`<div class="k">NECESSÁRIO</div><p>${esc(x.req)}</p>`:"",x.prazo?`<div class="k">PRAZO DE IMPLANTAÇÃO</div><p>${esc(x.prazo)}</p>`:"",x.cat?`<div class="k">PEDIDOS</div><p>${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede (2 lojas = 400). Excedentes pela faixa do total da rede: R$ 1,00 até 500, R$ 0,80 de 501 a 1.000 e R$ 0,50 acima de 1.000. Excedentes por faixa progressiva: R$ 1,00 (201 a 500), R$ 0,80 (501 a 1.000) e R$ 0,50 (acima de 1.000).</p>`:""].join("");
   return `<article class="svc"><div class="svh"><div><div class="svn">${esc(x.n)}</div><div class="svs">${esc(x.s)}</div></div>${tags?`<div class="ptags">${tags}</div>`:""}</div>
-    <div class="svb${side?"":" one"}"><div><div class="k">O QUE ENTREGA</div><ul class="c">${x.faz.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>${side?`<div class="side">${side}</div>`:""}</div></article>`}
+    <div class="svb${side?"":" one"}"><div><div class="k">O QUE ENTREGA</div><ul class="c">${(x.pkg?[`Pacote contratado: ${x.pkg[pkgI(id)][0]} GB adicionais`,...x.faz]:x.faz).map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>${side?`<div class="side">${side}</div>`:""}</div></article>`}
 
 function render(){
   const ids=selIds(), L=ids.map(line);
@@ -542,18 +542,6 @@ function render(){
    <div class="extra"><div class="plus">+</div><div><h3>Simulação de referência</h3><p>O valor final acompanha o total de pedidos realizados pela rede no mês. A mensalidade de ${brl(CAT_LOJA)} por loja é fixa.</p></div></div>
    </div>${foot("Catálogo",n,tot)}</section>`);
   }}
-
-  // gigas adicionais: tabela de pacotes
-  if(ids.includes("gigas")){const gi=pkgI("gigas");
-  pages.push((n,tot)=>`<section class="sheet">${header()}<div class="bd">
-   <div class="eye">Gigas adicionais</div><h1>Mais armazenamento<br>para o seu <span class="hl">histórico</span></h1>
-   <p class="lead">A plataforma Único Contato tem limite de armazenamento de 9,8 GB. Ao atingi-lo, há três caminhos: exportar os dados para um servidor próprio, excluir automaticamente as mensagens mais antigas ou contratar gigas adicionais para manter o histórico na plataforma.</p>
-   <table class="t t3"><tr><th>ARMAZENAMENTO ADICIONAL</th><th>VALOR MENSAL</th></tr>
-    ${GIGAS.map((k,i)=>`<tr${i===gi?' class="tt"':""}><td>${k[0]} GB${i===gi?" · pacote desta proposta":""}</td><td>${brl(k[1])}</td></tr>`).join("")}</table>
-   <div class="g2" style="margin-top:16pt"><div class="box"><h3>1. Exportar para servidor próprio</h3><p>Os dados são transferidos para um servidor de responsabilidade do cliente, liberando espaço na plataforma.</p></div><div class="box"><h3>2. Excluir mensagens antigas</h3><p>Exclusão automática das mensagens mais antigas para liberar espaço. Atenção: depois de excluídas, as mensagens não podem ser recuperadas.</p></div></div>
-   <div class="extra"><div class="plus">+</div><div><h3>3. Contratar gigas adicionais</h3><p>Serviço recorrente, com cobrança somente mensal e sem implantação. Indicado para quem quer manter o histórico de conversas na plataforma sem exportar nem excluir mensagens. Recomendamos avaliar as três alternativas antes de decidir.</p></div></div>
-   </div>${foot("Gigas adicionais",n,tot)}</section>`);
-  }
 
   // investimento
   const row=x=>{const s=SVC[x.id];return `<tr><td>${esc(s.n)}</td><td>${x.impl>0?brl(x.impl):"—"}</td><td>${x.mens>0?brl(x.mens):"—"}${s.pkg?`<small>${s.pkg[pkgI(x.id)][0]} GB adicionais por mês</small>`:""}${x.mens>0&&x.q>1?`<small>${s.tier?`1º ${brl(s.tier[0])} + ${x.q-1} × ${brl(s.tier[1])}`:`${x.q} ${esc(s.un||"un.")}${x.q>1&&s.un?"s":""} × ${brl(x.unit)}`}${s.cat&&x.mens>x.unit*x.q?" + excedentes":""}</small>`:""}</td></tr>`};
