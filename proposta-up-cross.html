@@ -610,23 +610,7 @@ function render(){
   const condsH=`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`;
   const headI1=`<div class="eye">Investimento</div><h1>Resumo do <span class="hl">investimento</span></h1>`,headIC=`<div class="eye">Investimento</div>`;
   const theadH=`<tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>`;
-  const chunks=[];
-  if(!ids.length)chunks.push([]);
-  else{
-    const mb2=$("measBd"),K=4/3,AVn=(780-93)*K,AVl=(698-93)*K,m=h=>{mb2.innerHTML=h;return mb2.offsetHeight};
-    const hH1=m(headI1),hHC=m(headIC),hT=m(`<table class="t t4">${theadH}</table>`);
-    mb2.innerHTML=`<table class="t t4">${theadH}${L.map(row).join("")}</table>`;const rh=[...mb2.querySelectorAll("tr")].slice(1).map(r=>r.offsetHeight);
-    const hExtra=m(dlineH+totsH+condsH);mb2.innerHTML="";
-    let i=0;
-    while(true){
-      const head=chunks.length?hHC:hH1,sum=rh.slice(i).reduce((a,b)=>a+b,0);
-      if(head+hT+sum+hExtra<=AVl){chunks.push(L.slice(i));break}
-      let nn=0,used=head+hT;while(i+nn<L.length&&used+rh[i+nn]<=AVn){used+=rh[i+nn];nn++}
-      if(nn===0)nn=1;
-      if(i+nn>=L.length){chunks.push(L.slice(i));chunks.push([]);break}
-      chunks.push(L.slice(i,i+nn));i+=nn;
-    }
-  }
+  const chunks=[[]];
   chunks.forEach((ch,ci)=>{const last=ci===chunks.length-1;
     pages.push((n,tot)=>`<section class="sheet">${header()}<div class="bd">
     ${ci?headIC:headI1}
