@@ -328,7 +328,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 
   <div class="grp"><h2>Descontos (opcional)</h2>
     <div class="f"><label for="descI">Desconto nas implantações (%)</label><input type="number" id="descI" min="0" max="20" step="1" placeholder="0">
-      <span class="hint" id="descHint">Desconto de até 20% nas implantações, podendo chegar a 30% com 3 indicações.</span></div>
+      <span class="hint" id="descHint">Desconto de até 20% nas implantações, podendo chegar a 30% com 3 indicações. Não incide sobre Portfólio Verificado Meta e Site.</span></div>
     <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
       <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" placeholder="3">
         <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
@@ -385,7 +385,7 @@ const SVC={
   faz:["Envia e apura pesquisas de satisfação (NPS) junto aos seus clientes, de forma contínua","Disponível em todos os planos"],antes:"Sistema Único."},
  monit:{n:"Monitoramento",s:"Monitoramento da operação e das integrações",st:"Em venda",cob:"Somente mensalidade de R$ 10,00 por usuário, sem implantação",un:"usuário",dm:10,soMens:true,
   faz:["Monitora de forma contínua a operação e as integrações ativas da loja"],antes:"Sistema Único."},
- site:{n:"Site (criação e hospedagem)",s:"Site institucional, com hospedagem mensal",st:"Em venda",cob:"Implantação R$ 500,00 + hospedagem R$ 50,00 por mês",di:500,dm:50,
+ site:{n:"Site (criação e hospedagem)",s:"Site institucional, com hospedagem mensal",st:"Em venda",cob:"Implantação R$ 500,00 + hospedagem R$ 50,00 por mês",di:500,dm:50,semDesc:true,
   faz:["Desenvolve o site institucional da empresa","Hospeda e mantém o site no ar, com mensalidade"]},
  webchat:{n:"Webchat",s:"Chat no site da loja, atendido dentro do Único Contato",st:"Novo produto",cob:"Sem cobrança",semCob:true,
   faz:[],req:"Ter um site, onde o chat é instalado."},
@@ -450,7 +450,7 @@ const SVC={
   faz:["Cria e configura fluxos automatizados de atendimento na plataforma"]},
  config:{n:"Configuração Sistema Único",s:"Configuração completa da plataforma para a operação",st:"Em venda",cob:"Implantação R$ 2.800,00 (pagamento único) + Mensalidade conforme a tabela por usuário",un:"usuário",di:2800,tabUser:true,
   faz:["Configura a plataforma por completo, conforme a necessidade operacional da loja"]},
- portfolio:{n:"Portfólio Verificado Meta",s:"Portfólio exigido pela Meta para validações",st:"Em venda",cob:"Pagamento único de R$ 300,00 por portfólio, sem mensalidade",un:"portfólio",di:300,porQ:true,soImpl:true,
+ portfolio:{n:"Portfólio Verificado Meta",s:"Portfólio exigido pela Meta para validações",st:"Em venda",cob:"Pagamento único de R$ 300,00 por portfólio, sem mensalidade",un:"portfólio",di:300,porQ:true,soImpl:true,semDesc:true,
   faz:["Cria e configura o portfólio necessário para as validações junto à Meta"]},
  migracao:{n:"Migração para API Oficial",s:"Migração do WhatsApp para a API oficial",st:"Em venda",cob:"Pagamento único",
   faz:["Acompanha e dá suporte ao processo de migração para a API oficial do WhatsApp"],nao:["Taxas da API oficial, pagas pelo cliente direto à Meta"]},
@@ -527,7 +527,7 @@ function render(){
   const cli=$("cliente").value.trim()||"Empresa",CLI=esc(cli),cnpj=$("cnpj").value.trim(),ac=$("ac").value.trim(),cons=$("consultor").value.trim();
   const tBruto=L.reduce((s,x)=>s+x.impl,0),tMens=L.reduce((s,x)=>s+x.mens,0);
   {const m=maxDesc(),d=$("descI");d.max=m;if(+d.value>m)d.value=m}
-  const dPct=descPct(),dVal=Math.round(tBruto*dPct)/100,tImpl=tBruto-dVal;
+  const dPct=descPct(),tBase=L.reduce((s,x)=>s+(SVC[x.id].semDesc?0:x.impl),0),temExc=L.some(x=>SVC[x.id].semDesc&&x.impl>0),dVal=Math.round(tBase*dPct)/100,tImpl=tBruto-dVal;
   const header=()=>`<div class="top"><img class="l" src="${LOGO_HEAD}" alt=""><span class="who">${CLI}</span><span class="r">${S.logo?`<img src="${S.logo}" alt="">`:""}</span></div>`;
   const foot=(t,n,tot)=>`<div class="foot"><span><b>Grupo Único Contato</b> · Proposta de Expansão</span><span>${t} · ${String(n).padStart(2,"0")} / ${String(tot).padStart(2,"0")}</span></div>`;
   const pages=[];
@@ -595,13 +595,13 @@ function render(){
   if(ids.includes("alteracao"))conds.push("Alteração de Sistema: cada alteração é cobrada à parte, em pagamento único, conforme o nível contratado.");
   if(ids.includes("gigas"))conds.push("Gigas adicionais: serviço recorrente, com cobrança somente mensal e sem implantação. A exclusão automática de mensagens é irreversível.");
   if(ids.some(id=>SVC[id].prazo))conds.push("Prazos de implantação contam a partir do envio dos dados e do cumprimento dos pré-requisitos.");
-  if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações.`);
+  if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações${temExc?", exceto Portfólio e Site":""}.`);
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
   chunks.forEach((ch,ci)=>{const last=ci===chunks.length-1;
     pages.push((n,tot)=>`<section class="sheet">${header()}<div class="bd">
     <div class="eye">Investimento</div>${ci?"":`<h1>Resumo do <span class="hl">investimento</span></h1>`}
     ${ids.length&&ch.length?`<table class="t t4"><tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>${ch.map(row).join("")}</table>`:ids.length?"":`<div class="empty">Nenhum serviço selecionado. Marque os serviços no painel à esquerda.</div>`}
-    ${last&&ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%</span><b>− ${brl(dVal)}</b></div>`:""}
+    ${last&&ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%${temExc?` sobre ${brl(tBase)} (não incide sobre Portfólio e Site)`:""}</span><b>− ${brl(dVal)}</b></div>`:""}
     ${last&&ids.length?`<div class="tots"><div class="tot"><span>TOTAL IMPLANTAÇÃO · PAGAMENTO ÚNICO</span><b>${brl(tImpl)}</b></div><div class="tot l"><span>TOTAL MENSAL ADICIONAL</span><b>${brl(tMens)}</b></div></div>`:""}
     ${last?`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}
     </div>${last?`<div class="sign"><div><b>Grupo Único Contato</b><span>${cons?esc(cons)+" · ":""}Sucesso do Cliente</span></div><div><b>${CLI}</b><span>${ac?esc(ac)+" · ":""}De acordo · Data: ____ /____ /______</span></div></div>`:""}
