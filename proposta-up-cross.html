@@ -395,7 +395,7 @@ const SVC={
   antes:"IA Vende ou Catálogo, de onde sai o carrinho enviado no WhatsApp.",req:"Do cliente: PABX tradicional ou Meta, por onde a ligação chega até a IA."},
  pdv:{n:"PDV Lateral",s:"Geração de orçamentos + envio ao ERP",st:"Operando",cob:"Implantação R$ 500,00, sem mensalidade",fix:500,faz:PDVFAZ("ERP da farmácia"),nao:["Integração de cadastro de cliente e vendedor"],antes:"Plataforma Único ativa.",req:`Do parceiro: credencial do ERP, direto com o fornecedor do ERP. ${TEC}`},
  catalogo:Object.assign({n:"Catálogo"},CAT("ERP da farmácia")),
- erporc:{n:"ERP — Orçamento",s:"Importação de orçamentos do ERP",st:"Operando",cob:"A definir pelo consultor",faz:["Importa os orçamentos do ERP da farmácia para a plataforma Único"],antes:"Plataforma Único ativa.",req:`Do parceiro: credencial do ERP, direto com o fornecedor do ERP. ${TEC}`},
+ erporc:{n:"ERP — Orçamento",s:"Importação de orçamentos do ERP",st:"Operando",cob:"Implantação R$ 500,00 (pagamento único) + Mensalidade R$ 50,00 por loja",un:"loja",di:500,dm:50,faz:["Importa os orçamentos do ERP da farmácia para a plataforma Único"],antes:"Plataforma Único ativa.",req:`Do parceiro: credencial do ERP, direto com o fornecedor do ERP. ${TEC}`},
  linkpag:{n:"Link de Pagamento",s:"Cobrança via link no WhatsApp",st:"Operando",cob:"Implantação (pagamento único) + Mensalidade por loja",un:"loja",di:500,dm:50,
   faz:["Gera link de pagamento para cobrar durante o atendimento","Adquirentes: PagSeguro, PaggPix, Cielo e Getnet"],
   antes:"Plataforma Único ativa.",
