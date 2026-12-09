@@ -329,7 +329,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 
   <div class="grp"><h2>Descontos (opcional)</h2>
     <div class="f"><label for="descI">Desconto nas implantações (%)</label><input type="number" id="descI" min="0" max="20" step="1" placeholder="0">
-      <span class="hint" id="descHint">Desconto de até 20% nas implantações, podendo chegar a 30% com 3 indicações. Não incide sobre Portfólio Verificado Meta, Site e Migração para API Oficial.</span></div>
+      <span class="hint" id="descHint">Desconto de até 20% nas implantações, podendo chegar a 30% com 3 indicações. Não incide sobre Portfólio Verificado Meta e Site.</span></div>
     <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
       <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" placeholder="3">
         <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
@@ -453,8 +453,6 @@ const SVC={
   faz:["Configura a plataforma por completo, conforme a necessidade operacional da loja"]},
  portfolio:{n:"Portfólio Verificado Meta",s:"Portfólio exigido pela Meta para validações",st:"Em venda",cob:"Pagamento único de R$ 300,00 por portfólio, sem mensalidade",un:"portfólio",di:300,porQ:true,soImpl:true,semDesc:true,
   faz:["Cria e configura o portfólio necessário para as validações junto à Meta"]},
- migracao:{n:"Migração para API Oficial",s:"Migração do WhatsApp para a API oficial",st:"Em venda",cob:"Implantação R$ 300,00 por número (pagamento único), sem mensalidade",un:"número",di:300,porQ:true,soImpl:true,semDesc:true,
-  faz:["Acompanha e dá suporte ao processo de migração para a API oficial do WhatsApp"],nao:["Taxas da API oficial, pagas pelo cliente direto à Meta"]},
  importacao:{n:"Importação de Contatos",s:"Importação da base de contatos, já tratada",st:"Em venda",cob:"Pagamento único de R$ 500,00, sem mensalidade",di:500,soImpl:true,faz:["Trata, organiza e remove duplicidades da base de contatos na importação"]}
 };
 const ORDER=Object.keys(SVC).sort((a,b)=>SVC[a].n.localeCompare(SVC[b].n,"pt-BR",{sensitivity:"base"}));
@@ -509,7 +507,7 @@ function renderList(){
 }
 $("svcList").addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.f==="op"){renderList();render();return}if(t.type!=="checkbox"||!t.dataset.id)return;const id=t.dataset.id;
   if(t.checked)S.sel.add(id);else S.sel.delete(id);
-  if((id==="disparo"||id==="migracao")&&t.checked&&!S.metaTouched)$("metaTar").checked=true;
+  if(id==="disparo"&&t.checked&&!S.metaTouched)$("metaTar").checked=true;
   renderList();render();if(t.checked){const f=$("impl_"+id);if(f)f.focus()}});
 $("svcList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.f||t.readOnly)return;(S.v[t.dataset.id]=S.v[t.dataset.id]||{})[t.dataset.f]=t.value;const cm=$("cm_"+t.dataset.id);if(cm)cm.textContent=SVC[t.dataset.id].tabUser?tabMsg(t.dataset.id):SVC[t.dataset.id].niv?nivMsg(t.dataset.id):SVC[t.dataset.id].pkg?pkgMsg(t.dataset.id):SVC[t.dataset.id].opt?optMsg(t.dataset.id):catMsg(t.dataset.id);render()});
 $("busca").addEventListener("input",renderList);
@@ -529,7 +527,7 @@ function render(){
   const cli=$("cliente").value.trim()||"Empresa",CLI=esc(cli),cnpj=$("cnpj").value.trim(),ac=$("ac").value.trim(),cons=$("consultor").value.trim();
   const tBruto=L.reduce((s,x)=>s+x.impl,0),tMens=L.reduce((s,x)=>s+x.mens,0);
   {const m=maxDesc(),d=$("descI");d.max=m;if(+d.value>m)d.value=m}
-  const dPct=descPct(),tBase=L.reduce((s,x)=>s+(SVC[x.id].semDesc?0:x.impl),0),excL=L.filter(x=>SVC[x.id].semDesc&&x.impl>0).map(x=>({portfolio:"Portfólio",site:"Site",migracao:"Migração para API Oficial"}[x.id]||SVC[x.id].n)),temExc=excL.length>0,exc=excL.join(", ").replace(/, ([^,]*)$/," e $1"),dVal=Math.round(tBase*dPct)/100,tImpl=tBruto-dVal;
+  const dPct=descPct(),tBase=L.reduce((s,x)=>s+(SVC[x.id].semDesc?0:x.impl),0),excL=L.filter(x=>SVC[x.id].semDesc&&x.impl>0).map(x=>({portfolio:"Portfólio",site:"Site"}[x.id]||SVC[x.id].n)),temExc=excL.length>0,exc=excL.join(", ").replace(/, ([^,]*)$/," e $1"),dVal=Math.round(tBase*dPct)/100,tImpl=tBruto-dVal;
   const header=()=>`<div class="top"><img class="l" src="${LOGO_HEAD}" alt=""><span class="who">${CLI}</span><span class="r">${S.logo?`<img src="${S.logo}" alt="">`:""}</span></div>`;
   const foot=(t,n,tot)=>`<div class="foot"><span><b>Grupo Único Contato</b> · Proposta de Expansão</span><span>${t} · ${String(n).padStart(2,"0")} / ${String(tot).padStart(2,"0")}</span></div>`;
   const pages=[];
@@ -585,7 +583,7 @@ function render(){
   const row=x=>{const s=SVC[x.id];return `<tr><td>${esc(s.n)}</td><td>${x.impl>0?brl(x.impl):s.semCob?"Sem cobrança":s.opt&&optK(x.id).p==null?"Sob consulta":"—"}${s.cat?`<small>1ª loja ${brl(CAT_IMPL[0])}${x.q>1?` + ${x.q-1} × ${brl(CAT_IMPL[1])}`:""} + CRM ${brl(CAT_CRM_IMPL)} + IA ${brl(CAT_IA_IMPL)}</small>`:""}${s.implLoja&&x.impl>0?`<small>${lojasQ(x.id)} ${lojasQ(x.id)>1?"lojas":"loja"} × ${brl(x.impl/lojasQ(x.id))}</small>`:""}${s.niv?`<small>${s.niv.map((k,i)=>[k,nivQ(x.id,i)]).filter(y=>y[1]>0).map(([k,q])=>`${q} × ${k.k} (${brl(k.p)})`).join(" + ")}</small>`:""}${s.porQ&&x.q>1?`<small>${x.q} ${esc(s.un)}s × ${brl(x.impl/x.q)}</small>`:""}${s.opt?`<small>Pacote ${optK(x.id).k}${optK(x.id).p!=null&&x.q>1?` · ${x.q} turmas × ${brl(optK(x.id).p)}`:""}</small>`:""}</td><td>${x.mens>0?brl(x.mens):s.semCob?"Sem cobrança":"—"}${s.cat?`<small>${x.q} ${x.q>1?"lojas":"loja"} × ${brl(CAT_LOJA)} + integração ERP ${brl(CAT_ERP)} por loja + CRM e IA: ${catU(x.id)} ${catU(x.id)>1?"usuários":"usuário"} × ${brl(CAT_USER)}</small>`:""}${s.pkg?`<small>${pkgT(x.id,s.pkg[pkgI(x.id)]).r}</small>`:""}${s.ex!=null&&x.q>0?`<small>Base ${brl(x.unit)} + ${x.q} ${x.q>1?"lojas adicionais":"loja adicional"} × ${brl(s.ex)}</small>`:""}${s.tabUser?`<small>${x.q} ${x.q>1?"usuários":"usuário"}, conforme a tabela por usuário</small>`:""}${s.ex==null&&!s.tabUser&&!s.cat&&x.mens>0&&x.q>1?`<small>${s.tier?`1ª loja ${brl(s.tier[0])} + ${x.q-1} ${x.q-1>1?"adicionais":"adicional"} × ${brl(s.tier[1])}`:`${x.q} ${esc(s.un||"un.")}${x.q>1&&s.un?"s":""} × ${brl(x.unit)}`}</small>`:""}</td></tr>`};
   const conds=["Implantações e serviços avulsos em pagamento único.","Mensalidades adicionais ao contrato atual do Sistema Único."];
   if(ids.some(id=>/OpenAI|token/i.test((SVC[id].req||"")+(SVC[id].antes||""))))conds.push("Tokens da IA (OpenAI) são cobrados à parte, conforme consumo.");
-  if(ids.includes("disparo")||ids.includes("migracao")||$("metaTar").checked)conds.push("Custos de disparo e tarifas da Meta são pagos pelo cliente direto à Meta, conforme consumo.");
+  if(ids.includes("disparo")||$("metaTar").checked)conds.push("Custos de disparo e tarifas da Meta são pagos pelo cliente direto à Meta, conforme consumo.");
   if(ids.some(id=>/parceiro|credencial|adquirência|conta ativa/i.test(SVC[id].req||"")))conds.push("Credenciais, contas e tratativas com parceiros (ERP, adquirentes, logística) são feitas direto entre o cliente e o parceiro.");
   if(ids.some(id=>SVC[id].cat))conds.push(`Catálogo: implantação de ${brl(CAT_IMPL[0])} na primeira loja e ${brl(CAT_IMPL[1])} em cada loja adicional, mais ${brl(CAT_CRM_IMPL)} de implantação do CRM e ${brl(CAT_IA_IMPL)} da IA; mensalidade de ${brl(CAT_LOJA)} por loja/mês, mais ${brl(CAT_ERP)} por loja/mês de integração com o ERP, com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede, e ${brl(CAT_USER)} por usuário/mês de CRM + IA; excedentes por faixa (página Catálogo).`);
   if(ids.includes("capacitacao")&&optK("capacitacao").p==null&&val("capacitacao","impl")===0)conds.push("Capacitação em IA Corporativa, pacote Enterprise: valor por programa, sob consulta, e não incluído no total.");
