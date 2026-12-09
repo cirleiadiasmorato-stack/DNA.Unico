@@ -266,6 +266,13 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 .t4 td small{display:block;font-size:7.5pt;color:var(--muted);font-weight:400;white-space:normal;line-height:1.3}
 .t4{table-layout:fixed;width:100%}.t4 th:nth-child(1){width:33%}.t4 th:nth-child(2){width:28%}.t4 th:nth-child(3){width:39%}
 .dline{display:flex;justify-content:space-between;gap:10pt;margin-top:10pt;padding-top:6pt;border-top:.75pt dashed #9AA3C7;font-size:9.5pt;color:var(--navy)}.dline b{white-space:nowrap}
+.xinv{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:12pt}
+.xc{border-radius:10pt;padding:12pt 14pt;background:var(--navy);color:#fff}.xc.l{background:var(--lime);color:var(--navy)}
+.xc .xl{display:block;font-size:8pt;font-weight:700;letter-spacing:2pt;color:var(--pale)}.xc.l .xl{color:var(--navy3)}
+.xc .xv{display:block;font-size:19pt;font-weight:800;margin-top:3pt}.xc .xv i{font-size:9pt;font-weight:600;font-style:normal;margin-left:3pt;opacity:.8}
+.xc .xs{display:block;font-size:8.5pt;margin-top:2pt;opacity:.9}
+.xc .xp{display:flex;align-items:center;gap:7pt;margin-top:8pt;background:#fff;color:var(--navy);border-radius:7pt;padding:6pt 9pt}.xc .xp b{font-size:12pt;font-weight:800;white-space:nowrap}.xc .xp span{font-size:7.5pt;line-height:1.25}
+.xc.l .xp{background:var(--navy);color:#fff}
 .tots{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:12pt}
 .tot{background:var(--navy);color:#fff;border-radius:10pt;padding:12pt 14pt}
 .tot.l{background:var(--lime);color:var(--navy)}
@@ -294,6 +301,9 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     <div class="two">
       <div class="f"><label for="data">Data</label><input type="date" id="data"></div>
       <div class="f"><label for="validade">Validade</label><input type="date" id="validade"></div>
+    </div>
+    <div class="f"><label for="lojasRede">Lojas da rede</label><input type="number" id="lojasRede" min="1" step="1" placeholder="1" value="1">
+      <span class="hint">Usado no Resumo do investimento: divide o valor total por loja e por dia (30 dias).</span>
     </div>
   </div>
 
@@ -594,7 +604,9 @@ function render(){
   if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações${temExc?`, exceto ${exc}`:""}.`);
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
   const dlineH=ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%${temExc?` sobre ${brl(tBase)} (não incide sobre ${exc})`:""}</span><b>− ${brl(dVal)}</b></div>`:"";
-  const totsH=ids.length?`<div class="tots"><div class="tot"><span>TOTAL IMPLANTAÇÃO · PAGAMENTO ÚNICO</span><b>${brl(tImpl)}</b></div><div class="tot l"><span>TOTAL MENSAL ADICIONAL</span><b>${brl(tMens)}</b></div></div>`:"";
+  const LJ=Math.max(1,parseInt($("lojasRede").value)||1),pl=LJ>1?` para ${LJ} lojas`:"";
+  const icard=(cls,label,tot,sub,pill)=>`<div class="xc${cls}"><span class="xl">${label}</span><b class="xv">${brl(tot/LJ)}<i>/loja</i></b><span class="xs">${sub}</span>${tot>0?`<div class="xp"><b>${brl(tot/LJ/30)}</b><span>${pill}</span></div>`:""}</div>`;
+  const totsH=ids.length?`<div class="xinv">${icard("","IMPLANTAÇÃO · PAGAMENTO ÚNICO",tImpl,`Total: ${brl(tImpl)}${pl}`,"implantação por loja, por dia<br>(valor ÷ 30 dias)")}${icard(" l","MENSALIDADE ADICIONAL",tMens,`Total: ${brl(tMens)} por mês${pl}`,"investimento diário por loja<br>(mensalidade ÷ 30 dias)")}</div>`:"";
   const condsH=`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`;
   const headI1=`<div class="eye">Investimento</div><h1>Resumo do <span class="hl">investimento</span></h1>`,headIC=`<div class="eye">Investimento</div>`;
   const theadH=`<tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>`;
@@ -643,7 +655,7 @@ renderInd();
 
 /* ---------- campos gerais ---------- */
 $("pLogo").src=LOGO_COVER;
-["cliente","ac","consultor","data","validade"].forEach(id=>$(id).addEventListener("input",render));
+["cliente","ac","consultor","data","validade","lojasRede"].forEach(id=>$(id).addEventListener("input",render));
 $("cnpj").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,14);v=v.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");e.target.value=v;render()});
 $("logo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;$("logoPrev").innerHTML=`<img src="${S.logo}" alt="">`;render()};rd.readAsDataURL(f)});
 const today=new Date(),iso=d=>d.toISOString().slice(0,10);$("data").value=iso(today);const v7=new Date(today);v7.setDate(v7.getDate()+7);$("validade").value=iso(v7);
