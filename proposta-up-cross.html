@@ -264,6 +264,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 .t4 td:first-child{text-align:left;font-weight:700;white-space:normal}
 .t4 th{text-align:right}.t4 th:first-child{text-align:left}
 .t4 td small{display:block;font-size:7.5pt;color:var(--muted);font-weight:400}
+.dline{display:flex;justify-content:space-between;gap:10pt;margin-top:10pt;padding-top:6pt;border-top:.75pt dashed #9AA3C7;font-size:9.5pt;color:var(--navy)}.dline b{white-space:nowrap}
 .tots{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:12pt}
 .tot{background:var(--navy);color:#fff;border-radius:10pt;padding:12pt 14pt}
 .tot.l{background:var(--lime);color:var(--navy)}
@@ -324,6 +325,16 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     <div style="display:grid;gap:10px;margin-top:12px"><div class="mtab" style="grid-template-columns:1fr auto"><div class="h">Módulo</div><div class="h n">Mensalidade</div><div>CRM</div><div class="n">R$ 20,00 por usuário</div><div>IA</div><div class="n">R$ 40,00 por usuário</div><div>Catálogo</div><div class="n">R$ 190,00 por loja</div></div>
       <span class="hint">Catálogo: 200 pedidos inclusos. Pedidos adicionais cobrados a R$ 1,00 até 500, R$ 0,80 de 501 a 1.000 e R$ 0,50 acima de 1.000. Somente para consulta, não entra na proposta.</span>
     </div></details></div>
+
+  <div class="grp"><h2>Descontos (opcional)</h2>
+    <div class="f"><label for="descI">Desconto nas implantações (%)</label><input type="number" id="descI" min="0" max="20" step="1" placeholder="0">
+      <span class="hint" id="descHint">Desconto de até 20% nas implantações, podendo chegar a 30% com 3 indicações.</span></div>
+    <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
+      <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" placeholder="3">
+        <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
+        <div id="indList" style="display:grid;gap:8px"></div></div></div>
+    </details>
+  </div>
 
   <div class="sum" id="sum"></div>
   <p class="warn" id="dlMsg" hidden></p>
@@ -458,6 +469,11 @@ const n4=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDig
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtD=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d}/${m}/${y}`};
 const S={sel:new Set(),v:{},logo:null,metaTouched:false};
+const MAX_DESC=20,MAX_DESC_IND=30,IND_MIN=3,IND=[];
+const indQtd=()=>Math.min(20,Math.max(IND_MIN,parseInt($("indic").value)||0));
+const indicacoes=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&(x.n||"").trim()&&(x.t||"").replace(/\D/g,"").length>=10).length;
+const maxDesc=()=>indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
+const descPct=()=>Math.min(Math.max(parseFloat($("descI").value)||0,0),maxDesc());
 const catGross=q=>CAT_IMPL[0]+Math.max(0,q-1)*CAT_IMPL[1];
 const catMsg=id=>{const q=val(id,"q"),G=catGross(q);return `Implantação: 1ª loja ${brl(CAT_IMPL[0])}${q>1?` + ${q-1} × ${brl(CAT_IMPL[1])}`:""} = ${brl(G)}, pagamento único. Mensalidade: ${q} ${q>1?"lojas":"loja"} × ${brl(CAT_LOJA)} = ${brl(CAT_LOJA*q)}. Os pedidos excedentes entram na proposta como escala de valores.`};
 const pkgI=id=>{const o=S.v[id]||{},i=parseInt(o.pk);return i>=0&&i<SVC[id].pkg.length?i:(SVC[id].pkgD||0)};
@@ -509,7 +525,9 @@ function cardHTML(id){const x=SVC[id],L=line(id),sob=x.opt&&optK(id).p==null&&L.
 function render(){
   const ids=selIds(), L=ids.map(line);
   const cli=$("cliente").value.trim()||"Empresa",CLI=esc(cli),cnpj=$("cnpj").value.trim(),ac=$("ac").value.trim(),cons=$("consultor").value.trim();
-  const tImpl=L.reduce((s,x)=>s+x.impl,0),tMens=L.reduce((s,x)=>s+x.mens,0);
+  const tBruto=L.reduce((s,x)=>s+x.impl,0),tMens=L.reduce((s,x)=>s+x.mens,0);
+  {const m=maxDesc(),d=$("descI");d.max=m;if(+d.value>m)d.value=m}
+  const dPct=descPct(),dVal=Math.round(tBruto*dPct)/100,tImpl=tBruto-dVal;
   const header=()=>`<div class="top"><img class="l" src="${LOGO_HEAD}" alt=""><span class="who">${CLI}</span><span class="r">${S.logo?`<img src="${S.logo}" alt="">`:""}</span></div>`;
   const foot=(t,n,tot)=>`<div class="foot"><span><b>Grupo Único Contato</b> · Proposta de Expansão</span><span>${t} · ${String(n).padStart(2,"0")} / ${String(tot).padStart(2,"0")}</span></div>`;
   const pages=[];
@@ -577,11 +595,13 @@ function render(){
   if(ids.includes("alteracao"))conds.push("Alteração de Sistema: cada alteração é cobrada à parte, em pagamento único, conforme o nível contratado.");
   if(ids.includes("gigas"))conds.push("Gigas adicionais: serviço recorrente, com cobrança somente mensal e sem implantação. A exclusão automática de mensagens é irreversível.");
   if(ids.some(id=>SVC[id].prazo))conds.push("Prazos de implantação contam a partir do envio dos dados e do cumprimento dos pré-requisitos.");
+  if(dVal>0)conds.push(`Desconto de ${dPct.toLocaleString("pt-BR")}% aplicado sobre as implantações.`);
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
   chunks.forEach((ch,ci)=>{const last=ci===chunks.length-1;
     pages.push((n,tot)=>`<section class="sheet">${header()}<div class="bd">
     <div class="eye">Investimento</div>${ci?"":`<h1>Resumo do <span class="hl">investimento</span></h1>`}
     ${ids.length&&ch.length?`<table class="t t4"><tr><th>SERVIÇO</th><th>IMPLANTAÇÃO</th><th>MENSALIDADE</th></tr>${ch.map(row).join("")}</table>`:ids.length?"":`<div class="empty">Nenhum serviço selecionado. Marque os serviços no painel à esquerda.</div>`}
+    ${last&&ids.length&&dVal>0?`<div class="dline"><span>Implantações a valor de tabela: ${brl(tBruto)} · desconto de ${dPct.toLocaleString("pt-BR")}%</span><b>− ${brl(dVal)}</b></div>`:""}
     ${last&&ids.length?`<div class="tots"><div class="tot"><span>TOTAL IMPLANTAÇÃO · PAGAMENTO ÚNICO</span><b>${brl(tImpl)}</b></div><div class="tot l"><span>TOTAL MENSAL ADICIONAL</span><b>${brl(tMens)}</b></div></div>`:""}
     ${last?`<div class="eye eye2">Condições gerais</div><ul class="c">${conds.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}
     </div>${last?`<div class="sign"><div><b>Grupo Único Contato</b><span>${cons?esc(cons)+" · ":""}Sucesso do Cliente</span></div><div><b>${CLI}</b><span>${ac?esc(ac)+" · ":""}De acordo · Data: ____ /____ /______</span></div></div>`:""}
@@ -589,10 +609,21 @@ function render(){
 
   const tot=pages.length;
   $("sheets").innerHTML=pages.map((f,i)=>f(i+1,tot)).join("");
-  $("sum").innerHTML=`<div><span>Serviços selecionados</span><b>${ids.length}</b></div><div><span>Total implantação</span><b>${brl(tImpl)}</b></div><div><span>Total mensal adicional</span><b>${brl(tMens)}</b></div><div><span>Páginas</span><b>${tot}</b></div>`;
+  $("sum").innerHTML=`<div><span>Serviços selecionados</span><b>${ids.length}</b></div>${dVal>0?`<div><span>Desconto nas implantações (${dPct.toLocaleString("pt-BR")}%)</span><b>− ${brl(dVal)}</b></div>`:""}<div><span>Total implantação</span><b>${brl(tImpl)}</b></div><div><span>Total mensal adicional</span><b>${brl(tMens)}</b></div><div><span>Páginas</span><b>${tot}</b></div>`;
   fit();
 }
 function fit(){const w=$("preview").clientWidth-56;const z=Math.min(1,w/793.4);$("sheets").style.setProperty("--z",z>0?z:1)}
+
+/* ---------- descontos e indicações ---------- */
+function renderInd(){
+  const n=indQtd(),L=$("indList");
+  L.innerHTML=Array.from({length:n},(_,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" autocomplete="off" data-i="${i}" data-f="n" placeholder="Indicador ${i+1} · nome" aria-label="Nome do indicador ${i+1}" value="${esc((IND[i]||{}).n||"")}"><input type="text" inputmode="tel" autocomplete="off" data-i="${i}" data-f="t" placeholder="Telefone" aria-label="Telefone do indicador ${i+1}" value="${esc((IND[i]||{}).t||"")}"></div>`).join("");
+}
+$("indic").addEventListener("input",()=>{renderInd();render()});
+$("indic").addEventListener("change",()=>{const v=parseInt($("indic").value);if($("indic").value!==""){if(!(v>=IND_MIN))$("indic").value=IND_MIN;if(v>20)$("indic").value=20}renderInd();render()});
+$("indList").addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;if(t.dataset.f==="t"){let v=t.value.replace(/\D/g,"").slice(0,11);v=v.length>10?v.replace(/^(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3"):v.length>6?v.replace(/^(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):v.length>2?v.replace(/^(\d{2})(\d+)/,"($1) $2"):v;t.value=v}(IND[i]=IND[i]||{})[t.dataset.f]=t.value;render()});
+$("descI").addEventListener("input",()=>{const t=$("descI");if(+t.value>maxDesc())t.value=maxDesc();if(+t.value<0)t.value=0;render()});
+renderInd();
 
 /* ---------- campos gerais ---------- */
 $("pLogo").src=LOGO_COVER;
