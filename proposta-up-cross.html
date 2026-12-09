@@ -385,7 +385,7 @@ const SVC={
   antes:"Sistema Único e IA contratados; a integração também, quando houver.",req:"Projeto aprovado. Do cliente: tokens da OpenAI, com consumo por conta do cliente."},
  vannon:IAV("Vannon",{n:"Vannon — IA",s:"Atendimento + pagamento via WhatsApp",st:"Em venda",cob:"A definir pelo consultor",int:"No Banco Único.",
   faz:[...IAFAZ,"Condução do pedido durante o atendimento","Pagamento via WhatsApp, pela integração com a Vannon"]}),
- iavende:IAV("ERP",{n:"IA Vende",st:"Em venda",cob:"Implantação + Mensalidade por usuário",un:"usuário",dm:40,
+ iavende:IAV("ERP",{n:"IA Vende",st:"Em venda",cob:"Implantação R$ 2.500,00 (pagamento único) + Mensalidade por usuário",un:"usuário",di:2500,dm:40,
   antes:"Plataforma Único ativa, em plano com LéIA Atende, e o PDV Lateral integrado ao ERP.",req:`Do parceiro: credencial do ERP, direto com o fornecedor do ERP; ${TOK}. Técnico, conforme o ERP: IP fixo ou DNS, liberação de porta e acesso ao banco.`}),
  vtexia:IAV("VTex",{n:"VTex — IA",s:"Atendimento + pagamento via WhatsApp",st:"Em venda",cob:"IA Vende (Implantação + Mensalidade)",int:"Fora do Banco.",
   faz:[...IAFAZ,"Condução do pedido durante o atendimento","Pagamento via WhatsApp, pela integração com a VTex"],
