@@ -434,7 +434,7 @@ const SVC={
   faz:["Cria e configura o portfólio necessário para as validações junto à Meta"]},
  migracao:{n:"Migração para API Oficial",s:"Migração do WhatsApp para a API oficial",st:"Em venda",cob:"Pagamento único",
   faz:["Acompanha e dá suporte ao processo de migração para a API oficial do WhatsApp"],nao:["Taxas da API oficial, pagas pelo cliente direto à Meta"]},
- importacao:{n:"Importação de Contatos",s:"Importação da base de contatos, já tratada",st:"Em venda",cob:"Pagamento único",faz:["Trata, organiza e remove duplicidades da base de contatos na importação"]}
+ importacao:{n:"Importação de Contatos",s:"Importação da base de contatos, já tratada",st:"Em venda",cob:"Pagamento único de R$ 500,00, sem mensalidade",di:500,soImpl:true,faz:["Trata, organiza e remove duplicidades da base de contatos na importação"]}
 };
 const ORDER=Object.keys(SVC).sort((a,b)=>SVC[a].n.localeCompare(SVC[b].n,"pt-BR",{sensitivity:"base"}));
 const CAT_IMPL=[3000,500]; /* implantação: 1ª loja + demais, sem desconto */
