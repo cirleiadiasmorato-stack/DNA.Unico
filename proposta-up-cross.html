@@ -273,6 +273,8 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
 .xc .xs{display:block;font-size:7.5pt;margin-top:2pt;opacity:.8}
 .xc .xp{display:flex;align-items:center;gap:8pt;margin-top:7pt;background:#fff;border:1px solid #e1e6f0;color:var(--navy);border-radius:8pt;padding:5pt 9pt}.xc .xp b{font-size:14pt;font-weight:800;white-space:nowrap}.xc .xp span{font-size:8pt;font-weight:600;line-height:1.2}
 .xc.d .xp{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.hrec{border:1.5px solid #2C3A7A;border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.45;background:var(--navy2)}
+.hrec b{display:block;font-size:13.5px}.hrec small{display:block;opacity:.75;font-size:11.5px}.hrec ul{margin:5px 0 0;padding-left:16px}.hrec .hx{float:right;background:none;border:0;color:#fff;opacity:.6;cursor:pointer;font-size:15px;line-height:1}
 .tots{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:12pt}
 .tot{background:var(--navy);color:#fff;border-radius:10pt;padding:12pt 14pt}
 .tot.l{background:var(--lime);color:var(--navy)}
@@ -343,7 +345,17 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     <details id="indDet"><summary><h2>Indicações · libera 30%</h2></summary>
       <div style="display:grid;gap:10px;margin-top:12px"><div class="f"><label for="indic">Indicações</label><input type="number" id="indic" min="3" step="1" placeholder="3">
         <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
-        <div id="indList" style="display:grid;gap:8px"></div></div></div>
+        <div id="indList" style="display:grid;gap:8px"></div>
+        <button type="button" class="btnlite" id="indSave">Salvar indicações no histórico</button>
+        <span class="hint" id="indMsg" hidden></span></div></div>
+    </details>
+    <details id="histDet"><summary><h2>Histórico de indicações</h2></summary>
+      <div style="display:grid;gap:10px;margin-top:12px">
+        <input type="search" id="histQ" placeholder="Buscar por cliente, indicador, telefone ou consultor…" aria-label="Buscar no histórico de indicações" autocomplete="off">
+        <div id="histList" style="display:grid;gap:8px"></div>
+        <div class="two"><button type="button" class="btnlite" id="histCsv">Exportar CSV</button><button type="button" class="btnlite" id="histDel">Apagar tudo</button></div>
+        <span class="hint">Guardado neste navegador. Para levar a outro computador, exporte o CSV. As indicações são salvas ao clicar em "Salvar indicações" e também ao baixar o PDF.</span>
+      </div>
     </details>
   </div>
 
@@ -477,7 +489,7 @@ const brl=v=>"R$ "+(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maxim
 const n4=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtD=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d}/${m}/${y}`};
-const S={sel:new Set(),v:{},logo:null,metaTouched:false};
+const S={sel:new Set(),v:{},logo:null,metaTouched:false};let LAST={};
 const MAX_DESC=20,MAX_DESC_IND=30,IND_MIN=3,IND=[];
 const indQtd=()=>Math.min(20,Math.max(IND_MIN,parseInt($("indic").value)||0));
 const indicacoes=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&(x.n||"").trim()&&(x.t||"").replace(/\D/g,"").length>=10).length;
@@ -619,7 +631,7 @@ function render(){
     </div>${last?`<div class="sign"><div><b>Grupo Único Contato</b><span>${cons?esc(cons)+" · ":""}Sucesso do Cliente</span></div><div><b>${CLI}</b><span>${ac?esc(ac)+" · ":""}De acordo · Data: ____ /____ /______</span></div></div>`:""}
     ${foot("Investimento",n,tot)}</section>`)});
 
-  const tot=pages.length;
+  const tot=pages.length;LAST={tImpl,tMens,dPct,nomes:ids.map(i=>SVC[i].n)};
   $("sheets").innerHTML=pages.map((f,i)=>f(i+1,tot)).join("");
   $("sum").innerHTML=`<div><span>Serviços selecionados</span><b>${ids.length}</b></div>${dVal>0?`<div><span>Desconto nas implantações (${dPct.toLocaleString("pt-BR")}%)</span><b>− ${brl(dVal)}</b></div>`:""}<div><span>Total implantação</span><b>${brl(tImpl)}</b></div><div><span>Total mensal adicional</span><b>${brl(tMens)}</b></div><div><span>Páginas</span><b>${tot}</b></div>`;
   fit();
@@ -659,10 +671,48 @@ $("dl").addEventListener("click",async()=>{
     }
     const nm=($("cliente").value.trim()||"Empresa").replace(/[\\/:*?"<>|]/g,"");
     const url=URL.createObjectURL(pdf.output("blob"));const a=document.createElement("a");a.href=url;a.download=`Proposta de Expansão - ${nm}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-    btn.textContent="PDF baixado";$("dlMsg").hidden=true;
+    btn.textContent="PDF baixado";$("dlMsg").hidden=true;salvarInd(true);
   }catch(err){console.error(err);btn.textContent="Erro ao gerar o PDF";$("dlMsg").textContent="Não foi possível gerar o PDF. Recarregue a página e tente de novo.";$("dlMsg").hidden=false}
   finally{sh.style.setProperty("--z",prevZ);fit();setTimeout(()=>{btn.disabled=false;btn.textContent="Baixar PDF"},2500)}
 });
+
+/* ---------- histórico de indicações (localStorage) ---------- */
+const HK="uc_hist_indicacoes";
+const hLer=()=>{try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}};
+const hGravar=a=>{try{localStorage.setItem(HK,JSON.stringify(a));return true}catch(e){return false}};
+const indPreenchidas=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&((x.n||"").trim()||(x.t||"").trim())).map(x=>({n:(x.n||"").trim(),t:(x.t||"").trim()}));
+function salvarInd(silencioso){
+  const msg=$("indMsg"),say=(t,ok)=>{if(silencioso&&!ok)return;msg.textContent=t;msg.hidden=false};
+  const ind=indPreenchidas();
+  if(!ind.length){say("Preencha ao menos uma indicação (nome e telefone) para salvar.",false);return false}
+  const cli=$("cliente").value.trim();
+  if(!cli){say("Informe o nome da empresa para salvar as indicações.",false);return false}
+  const cnpj=$("cnpj").value.trim(),id=(cli.toLowerCase()+"|"+cnpj.replace(/\D/g,"")),hist=hLer(),agora=new Date().toISOString();
+  const rec={id,salvoEm:agora,cliente:cli,cnpj,contato:$("ac").value.trim(),consultor:$("consultor").value.trim(),desconto:LAST.dPct||0,totalImpl:LAST.tImpl||0,totalMens:LAST.tMens||0,servicos:LAST.nomes||[],indicacoes:ind};
+  const k=hist.findIndex(r=>r.id===id);if(k>=0)hist[k]=rec;else hist.unshift(rec);
+  const ok=hGravar(hist);say(ok?(k>=0?"Indicações atualizadas no histórico.":"Indicações salvas no histórico."):"Não foi possível salvar neste navegador (armazenamento bloqueado).",ok);
+  hRender();return ok;
+}
+const hDataBR=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+function hRender(){
+  const q=$("histQ").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),hist=hLer();
+  const bate=r=>!q||[r.cliente,r.cnpj,r.contato,r.consultor,...(r.servicos||[]),...r.indicacoes.flatMap(x=>[x.n,x.t])].join(" ").toLowerCase().includes(q)||(qd.length>=3&&r.indicacoes.some(x=>(x.t||"").replace(/\D/g,"").includes(qd)));
+  const L=hist.filter(bate);
+  $("histList").innerHTML=L.length?L.map(r=>`<div class="hrec"><button type="button" class="hx" data-id="${esc(r.id)}" title="Remover" aria-label="Remover do histórico">×</button><b>${esc(r.cliente)}</b><small>${esc(hDataBR(r.salvoEm))}${r.consultor?" · "+esc(r.consultor):""}${r.cnpj?" · "+esc(r.cnpj):""}</small><ul>${r.indicacoes.map(x=>`<li>${esc(x.n||"(sem nome)")} · ${esc(x.t||"(sem telefone)")}</li>`).join("")}</ul></div>`).join(""):`<span class="hint">${hist.length?"Nada encontrado para essa busca.":"Nenhuma indicação salva ainda."}</span>`;
+}
+$("indSave").addEventListener("click",()=>salvarInd(false));
+$("histQ").addEventListener("input",hRender);
+$("histList").addEventListener("click",e=>{const b=e.target.closest(".hx");if(!b)return;const r=hLer().find(x=>x.id===b.dataset.id);if(!r||!confirm(`Remover "${r.cliente}" do histórico de indicações?`))return;hGravar(hLer().filter(x=>x.id!==b.dataset.id));hRender()});
+$("histDel").addEventListener("click",()=>{const n=hLer().length;if(!n)return;if(confirm(`Apagar as ${n} propostas do histórico de indicações deste navegador? Não dá para desfazer.`)){hGravar([]);hRender()}});
+$("histCsv").addEventListener("click",()=>{
+  const hist=hLer();if(!hist.length)return;
+  const c=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`,num=v=>String(Math.round((v||0)*100)/100).replace(".",",");
+  const rows=[["Salvo em","Cliente","CNPJ","Contato","Consultor","Indicador","Telefone do indicador","Desconto %","Total implantação","Total mensal","Serviços"]];
+  hist.forEach(r=>r.indicacoes.forEach(x=>rows.push([hDataBR(r.salvoEm),r.cliente,r.cnpj,r.contato,r.consultor,x.n,x.t,num(r.desconto),num(r.totalImpl),num(r.totalMens),(r.servicos||[]).join(" + ")])));
+  const csv="\ufeff"+rows.map(r=>r.map(c).join(";")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Historico de indicacoes.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
+hRender();
 
 renderList();render();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
