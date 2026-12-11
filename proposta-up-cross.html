@@ -349,6 +349,9 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
         <button type="button" class="btnlite" id="indSave">Salvar indicações no histórico</button>
         <span class="hint" id="indMsg" hidden></span></div></div>
     </details>
+    <div class="f" id="libBox"><label for="libPw">Senha de liberação de desconto</label>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="password" id="libPw" placeholder="Senha" autocomplete="off"><button type="button" class="btnlite" id="libBtn" style="padding:9px 14px">Liberar</button></div>
+      <span class="hint" id="libMsg">Com a senha, o desconto fica livre.</span></div>
     <details id="histDet"><summary><h2>Histórico de indicações</h2></summary>
       <div style="display:grid;gap:10px;margin-top:12px">
         <input type="search" id="histQ" placeholder="Buscar por cliente, indicador, telefone ou consultor…" aria-label="Buscar no histórico de indicações" autocomplete="off">
@@ -490,10 +493,10 @@ const n4=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDig
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtD=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d}/${m}/${y}`};
 const S={sel:new Set(),v:{},logo:null,metaTouched:false};let LAST={};
-const MAX_DESC=20,MAX_DESC_IND=30,IND_MIN=3,IND=[];
+const MAX_DESC=20,MAX_DESC_IND=30,IND_MIN=3,IND=[];let LIB=false;
 const indQtd=()=>Math.min(20,Math.max(IND_MIN,parseInt($("indic").value)||0));
 const indicacoes=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&(x.n||"").trim()&&(x.t||"").replace(/\D/g,"").length>=10).length;
-const maxDesc=()=>indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
+const maxDesc=()=>LIB?100:indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
 const descPct=()=>Math.min(Math.max(parseFloat($("descI").value)||0,0),maxDesc());
 const catU=id=>Math.max(1,parseInt((S.v[id]||{}).u)||1);
 const catGross=q=>CAT_IMPL[0]+Math.max(0,q-1)*CAT_IMPL[1]+CAT_CRM_IMPL+CAT_IA_IMPL;
@@ -675,6 +678,28 @@ $("dl").addEventListener("click",async()=>{
   }catch(err){console.error(err);btn.textContent="Erro ao gerar o PDF";$("dlMsg").textContent="Não foi possível gerar o PDF. Recarregue a página e tente de novo.";$("dlMsg").hidden=false}
   finally{sh.style.setProperty("--z",prevZ);fit();setTimeout(()=>{btn.disabled=false;btn.textContent="Baixar PDF"},2500)}
 });
+
+/* ---------- senha de liberação de desconto (trava de uso, conferida no navegador) ---------- */
+const sha256=m=>{const b=new TextEncoder().encode(m),l=b.length,n=((l+9+63)>>6)<<6,a=new Uint8Array(n);a.set(b);a[l]=128;const dv=new DataView(a.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+const K=[],h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+for(let i=0,c=2;i<64;c++){let p=1;for(let j=2;j*j<=c;j++)if(c%j===0){p=0;break}if(p)K[i++]=Math.floor((Math.cbrt(c)%1)*4294967296)}
+const W=new Array(64),R=(x,k)=>(x>>>k)|(x<<(32-k));
+for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+for(let i=16;i<64;i++){const s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}
+let [a0,b0,c0,d0,e0,f0,g0,h0]=h;
+for(let i=0;i<64;i++){const S1=R(e0,6)^R(e0,11)^R(e0,25),ch=(e0&f0)^(~e0&g0),t1=(h0+S1+ch+K[i]+W[i])|0,S0=R(a0,2)^R(a0,13)^R(a0,22),mj=(a0&b0)^(a0&c0)^(b0&c0),t2=(S0+mj)|0;h0=g0;g0=f0;f0=e0;e0=(d0+t1)|0;d0=c0;c0=b0;b0=a0;a0=(t1+t2)|0}
+h[0]=(h[0]+a0)|0;h[1]=(h[1]+b0)|0;h[2]=(h[2]+c0)|0;h[3]=(h[3]+d0)|0;h[4]=(h[4]+e0)|0;h[5]=(h[5]+f0)|0;h[6]=(h[6]+g0)|0;h[7]=(h[7]+h0)|0}
+return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")};
+
+const LIB_H="714f66db0a9c71a90846f78abf7c81795aa8522a1327af1f484761ea4441770d";
+function libSync(){const h=$("descHint");if(!h.dataset.o)h.dataset.o=h.textContent;h.textContent=LIB?"Desconto liberado, sem limite. Não incide sobre Portfólio Verificado Meta e Site.":h.dataset.o;render()}
+function libMsg(t){$("libMsg").textContent=t}
+$("libBtn").addEventListener("click",()=>{
+  if(LIB){LIB=false;$("libBtn").textContent="Liberar";$("libPw").disabled=false;$("libPw").value="";libMsg("Desconto voltou ao limite normal.");libSync();return}
+  if(sha256("unico-lib|"+$("libPw").value)===LIB_H){LIB=true;$("libBtn").textContent="Bloquear";$("libPw").value="";$("libPw").disabled=true;libMsg("Desconto liberado: sem limite nesta sessão. Recarregar a página bloqueia de novo.");libSync()}
+  else{libMsg("Senha incorreta.");$("libPw").select()}
+});
+$("libPw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("libBtn").click()}});
 
 /* ---------- histórico de indicações (localStorage) ---------- */
 const HK="uc_hist_indicacoes";

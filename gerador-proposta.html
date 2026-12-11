@@ -295,6 +295,9 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
         <span class="hint">Desconto máximo na implantação: 20%. Libera até 30% com 3 indicações com nome e telefone preenchidos.</span>
         <div id="indList" style="display:grid;gap:8px"></div></div></div>
     </details>
+    <div class="f" id="libBox"><label for="libPw">Senha de liberação de desconto</label>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="password" id="libPw" placeholder="Senha" autocomplete="off"><button type="button" class="btnlite" id="libBtn" style="padding:9px 14px">Liberar</button></div>
+      <span class="hint" id="libMsg">Com a senha, o desconto fica livre.</span></div>
   </div>
 
   <div class="grp"><h2>Consulta · Tabela por usuários</h2>
@@ -321,10 +324,11 @@ const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários
 const PDV_IMPL=500, PDV_FIRST=500, PDV_EXTRA=100, LINK=500, CAT_FIRST=990, CAT_EXTRA=149.90;
 const SITE_HOST=50, META_SITE=500, PORT_FIRST=300, PORT_EXTRA=200;
 const MAX_DESC=20, MAX_DESC_IND=30, IND_MIN=3, MAX_DESC_MENS=50;
-const IND=[];
+const IND=[];let LIB=false;
 const indQtd=()=>Math.min(20,Math.max(IND_MIN,parseInt(document.getElementById("indic").value)||0));
 const indicacoes=()=>Array.from({length:indQtd()},(_,i)=>IND[i]).filter(x=>x&&(x.n||"").trim()&&(x.t||"").replace(/\D/g,"").length>=10).length;
-const maxDesc=()=>indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
+const maxDesc=()=>LIB?100:indicacoes()>=IND_MIN?MAX_DESC_IND:MAX_DESC;
+const maxDM=()=>LIB?Infinity:MAX_DESC_MENS;
 const CAT_LOJA=190, CAT_FRANQ=200, CAT_FAIXAS=[[200,500,1],[500,1000,0.8],[1000,Infinity,0.5]];
 /* pedidos inclusos: 200 por loja, somados na rede; excedentes pela faixa do total de pedidos da rede */
 function catLines(P,F){F=F||CAT_FRANQ;return CAT_FAIXAS.filter(f=>f[1]>F&&P>Math.max(f[0],F)).map(f=>{const a=Math.max(f[0],F),q=Math.min(P,f[1])-a;return {lo:a+1,hi:f[1],v:f[2],q,t:q*f[2]}})}
@@ -369,7 +373,7 @@ function compute(k){
   if(p.pdv==="inc")extras.push(["PDV lateral","INCLUSO"]);
   if(p.cat)extras.push(["Pedidos inclusos",`${(CAT_FRANQ*L).toLocaleString("pt-BR")} na rede`]);
   const sub=items.reduce((s,i)=>s+i[1],0);
-  const desc=Math.min(Math.max(+S.dm[k]||0,0),MAX_DESC_MENS,sub);
+  const desc=Math.min(Math.max(+S.dm[k]||0,0),maxDM(),sub);
   const rede=sub-desc;
   const d=Math.max(+S.di_[k]||0,0);
   const want=p.tab*(1-Math.min(d,100)/100);
@@ -608,9 +612,10 @@ function renderDiscList(R){
     $("discList").innerHTML=R.map(x=>`<div class="dblk" style="background:var(--navy2);border-radius:10px;padding:10px 12px;display:grid;gap:8px">
       <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>${x.p.n}</span><span style="color:var(--pale);font-weight:600">Implantação ${brl(x.p.tab)}</span></div>
       <div class="drow"><label for="di_${x.k}">Desconto implantação</label><span class="unit">%</span><input type="number" id="di_${x.k}" data-k="${x.k}" data-t="di_" min="0" max="${maxDesc()}" step="1" placeholder="0" value="${S.di_[x.k]||""}"></div>
-      <div class="drow"><label for="dm_${x.k}">Desconto mensalidade</label><span class="unit">R$</span><input type="number" id="dm_${x.k}" data-k="${x.k}" data-t="dm" min="0" max="50" step="10" placeholder="0,00" value="${S.dm[x.k]||""}"></div>
+      <div class="drow"><label for="dm_${x.k}">Desconto mensalidade</label><span class="unit">R$</span><input type="number" id="dm_${x.k}" data-k="${x.k}" data-t="dm" min="0" max="${LIB?"":50}" step="${LIB?1:10}" placeholder="0,00" value="${S.dm[x.k]||""}"></div>
       </div>`).join("")}
   document.querySelectorAll('#discList [data-t="di_"]').forEach(i=>{const m=maxDesc();i.max=m;if(+i.value>m){i.value=m;S.di_[i.dataset.k]=m}});
+  document.querySelectorAll('#discList [data-t="dm"]').forEach(i=>{const m=maxDM();i.max=isFinite(m)?m:"";i.step=LIB?1:10;if(isFinite(m)&&+i.value>m){i.value=m;S.dm[i.dataset.k]=m}});
 }
 function renderInd(){
   const n=indQtd(),L=$("indList");
@@ -618,9 +623,30 @@ function renderInd(){
 }
 $("indic").addEventListener("input",renderInd);
 $("indic").addEventListener("change",()=>{const v=parseInt($("indic").value);if($("indic").value!==""){if(!(v>=IND_MIN))$("indic").value=IND_MIN;if(v>20)$("indic").value=20}renderInd()});
+/* ---------- senha de liberação de desconto (trava de uso, conferida no navegador) ---------- */
+const sha256=m=>{const b=new TextEncoder().encode(m),l=b.length,n=((l+9+63)>>6)<<6,a=new Uint8Array(n);a.set(b);a[l]=128;const dv=new DataView(a.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+const K=[],h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+for(let i=0,c=2;i<64;c++){let p=1;for(let j=2;j*j<=c;j++)if(c%j===0){p=0;break}if(p)K[i++]=Math.floor((Math.cbrt(c)%1)*4294967296)}
+const W=new Array(64),R=(x,k)=>(x>>>k)|(x<<(32-k));
+for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+for(let i=16;i<64;i++){const s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}
+let [a0,b0,c0,d0,e0,f0,g0,h0]=h;
+for(let i=0;i<64;i++){const S1=R(e0,6)^R(e0,11)^R(e0,25),ch=(e0&f0)^(~e0&g0),t1=(h0+S1+ch+K[i]+W[i])|0,S0=R(a0,2)^R(a0,13)^R(a0,22),mj=(a0&b0)^(a0&c0)^(b0&c0),t2=(S0+mj)|0;h0=g0;g0=f0;f0=e0;e0=(d0+t1)|0;d0=c0;c0=b0;b0=a0;a0=(t1+t2)|0}
+h[0]=(h[0]+a0)|0;h[1]=(h[1]+b0)|0;h[2]=(h[2]+c0)|0;h[3]=(h[3]+d0)|0;h[4]=(h[4]+e0)|0;h[5]=(h[5]+f0)|0;h[6]=(h[6]+g0)|0;h[7]=(h[7]+h0)|0}
+return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")};
+
+const LIB_H="714f66db0a9c71a90846f78abf7c81795aa8522a1327af1f484761ea4441770d";
+function libSync(){render()}
+function libMsg(t){$("libMsg").textContent=t}
+$("libBtn").addEventListener("click",()=>{
+  if(LIB){LIB=false;$("libBtn").textContent="Liberar";$("libPw").disabled=false;$("libPw").value="";libMsg("Desconto voltou ao limite normal.");libSync();return}
+  if(sha256("unico-lib|"+$("libPw").value)===LIB_H){LIB=true;$("libBtn").textContent="Bloquear";$("libPw").value="";$("libPw").disabled=true;libMsg("Desconto liberado: sem limite nesta sessão. Recarregar a página bloqueia de novo.");libSync()}
+  else{libMsg("Senha incorreta.");$("libPw").select()}
+});
+$("libPw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("libBtn").click()}});
 renderInd();
 $("indList").addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;if(t.dataset.f==="t"){let v=t.value.replace(/\D/g,"").slice(0,11);v=v.length>10?v.replace(/^(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3"):v.length>6?v.replace(/^(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):v.length>2?v.replace(/^(\d{2})(\d+)/,"($1) $2"):v;t.value=v}(IND[i]=IND[i]||{})[t.dataset.f]=t.value});
-$("discList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;if(t.dataset.t==="di_"&&+t.value>maxDesc())t.value=maxDesc();if(t.dataset.t==="dm"&&+t.value>MAX_DESC_MENS)t.value=MAX_DESC_MENS;if(+t.value<0)t.value=0;S[t.dataset.t][t.dataset.k]=t.value;});
+$("discList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;if(t.dataset.t==="di_"&&+t.value>maxDesc())t.value=maxDesc();if(t.dataset.t==="dm"&&+t.value>maxDM())t.value=maxDM();if(+t.value<0)t.value=0;S[t.dataset.t][t.dataset.k]=t.value;});
 $("panel").addEventListener("input",e=>{if(e.target.id!=="logo")render()});
 $("cnpj").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,14);v=v.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");e.target.value=v;render()});
 $("logo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;$("logoPrev").innerHTML=`<img src="${S.logo}" alt="">`;render()};rd.readAsDataURL(f)});
