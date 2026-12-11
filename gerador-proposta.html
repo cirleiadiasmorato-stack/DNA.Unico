@@ -274,10 +274,10 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     <div class="f" id="pedWrap" hidden><label for="pedidos">Pedidos do catálogo por mês na rede (estimativa)</label><input type="number" id="pedidos" min="0" step="10" value="200">
       <span class="hint">Único Plus: R$ 190,00/loja com 200 pedidos inclusos por loja, somados na rede (2 lojas = 400). Excedentes pela faixa do total da rede: R$ 1,00 até 500, R$ 0,80 de 501 a 1.000, R$ 0,50 acima de 1.000.</span></div>
     <div class="f" id="basWrap" hidden><span class="lab">Opcionais do plano</span>
-      <div class="tg" id="bIArow"><span>Básico + IA Atende</span><span class="sw"><input type="checkbox" id="bIA" aria-label="Adicionar IA Atende ao plano Básico"><span></span></span></div>
-      <div class="tg" id="bPDVrow"><span>Básico + PDV lateral</span><span class="sw"><input type="checkbox" id="bPDV" aria-label="Adicionar PDV lateral ao plano Básico"><span></span></span></div>
+      <div class="tg" id="bIArow"><span>Básico Plus + IA Atende</span><span class="sw"><input type="checkbox" id="bIA" aria-label="Adicionar IA Atende ao plano Básico"><span></span></span></div>
+      <div class="tg" id="bPDVrow"><span>Básico Plus + PDV lateral</span><span class="sw"><input type="checkbox" id="bPDV" aria-label="Adicionar PDV lateral ao plano Básico"><span></span></span></div>
       <div class="tg" id="pPDVrow"><span>Profissional + PDV lateral</span><span class="sw"><input type="checkbox" id="pPDV" aria-label="Adicionar PDV lateral ao plano Profissional"><span></span></span></div>
-      <span class="hint">R$ 500,00 na implantação + R$ 50,00 por loja/mês.</span>
+      <span class="hint">PDV: R$ 500,00 na implantação + R$ 50,00 por loja/mês. Marcando IA e/ou PDV no Básico, a proposta traz duas opções: Básico (simples) e Básico Plus.</span>
     </div>
   </div>
 
@@ -361,10 +361,10 @@ const S={sel:["unico","plus"],mod:"ia",meta:"sim",di:"pct",logo:null,dm:{},di_:{
 function tier(u){return TIERS.find(t=>u<=t[0])||null}
 function counts(){return {L:Math.max(1,parseInt($("lojas").value)||1),U:Math.max(1,parseInt($("usuarios").value)||1)}}
 function compute(k){
-  const {L,U}=counts(), p=PLANS[k], t=tier(U);
+  const {L,U}=counts(), plus=k==="basicoP", p=plus?{...PLANS.basico,n:"Básico Plus"}:PLANS[k], t=tier(U);
   const extraU=t?0:U-20, base=t?t[1]:TIERS[TIERS.length-1][1];
-  const bPDV=(k==="basico"&&$("bPDV").checked)||(k==="prof"&&$("pPDV").checked), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
-  const bIA=k==="basico"&&$("bIA").checked, ia=p.ia===1||(p.ia==="opt"&&S.mod==="ia")||bIA, crm=p.crm===1||(p.crm==="opt"&&S.mod==="crm");
+  const bPDV=(plus&&$("bPDV").checked)||(k==="prof"&&$("pPDV").checked), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
+  const bIA=plus&&$("bIA").checked, ia=p.ia===1||(p.ia==="opt"&&S.mod==="ia")||bIA, crm=p.crm===1||(p.crm==="opt"&&S.mod==="crm");
   const anual=$("fidel").value!=="sem", items=[[`Sistema Único · base${anual?" anual":""}${extraU?" (20 usuários)":""}`,base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
   if(ia&&crm)items.push([`IA Atende + CRM · ${U} × ${brl(IA_CRM_USER)}`,U*IA_CRM_USER]);
   else if(ia)items.push([`IA Atende · ${U} × ${brl(IA_USER)}`,U*IA_USER]);
@@ -407,7 +407,8 @@ function clogoInner(){const c=$("cliente").value.trim()||"Cliente";return S.logo
 function render(){
   const {L:LL,U:UU}=counts();
   const keys=Object.keys(PLANS).filter(k=>S.sel.includes(k));
-  const R=keys.map(compute), M=metaInfo();
+  const bSplit=keys.includes("basico")&&($("bIA").checked||$("bPDV").checked); /* Básico com IA/PDV: proposta traz Básico (simples) e Básico Plus */
+  const R=keys.flatMap(k=>k==="basico"&&bSplit?["basico","basicoP"]:[k]).map(compute), M=metaInfo();
   const r={L:LL,U:UU,t:tier(UU),ia:R.some(x=>x.ia),crm:R.some(x=>x.crm)};
   const any=f=>keys.some(k=>PLANS[k][f]);
   const cli=$("cliente").value.trim()||"Cliente", CLI=esc(cli);
@@ -474,7 +475,7 @@ function render(){
   const strip=t=>hideI?t.replace(/ · \d+ × R\$ [\d.,]+$/,"").replace(/ × R\$ [\d.,]+$/,""):t;
   const pillsOf=x=>{const a=["Tudo do Sistema Único"];if(x.ia)a.push("IA Atende");if(x.crm)a.push("CRM");if(x.p.pdv||x.bPDV)a.push("PDV lateral");if(x.p.cat)a.push("Catálogo · "+lojasTxt);if(x.p.link)a.push("Link de pagamento");return a};
   const noteOf=x=>x.p.cat?`Catálogo com mais de 200 mil SKUs por código EAN em ${r.L>1?"todas as "+lojasTxt:"sua loja"}, com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede, e excedentes por faixa.`:x.p.pdv?`O PDV lateral atende ${r.L>1?"as "+lojasTxt:"a loja"}, com link de pagamento para fechar a venda no próprio atendimento.`:x.ia&&!x.crm?"A IA Atende faz o primeiro atendimento e o balconista foca em fechar a venda.":x.crm&&!x.ia?"O CRM mantém a cadência de contatos para o cliente voltar a comprar.":"Automações integradas para organizar todo o atendimento do balcão.";
-  const subOf=x=>x.k==="basico"&&(x.bPDV||x.ia)?"Sistema com automações"+(x.ia?" + IA Atende":"")+(x.bPDV?" + PDV lateral":""):x.p.ia==="opt"?(x.ia?"Sistema + IA Atende":"Sistema + CRM")+(x.bPDV?" + PDV lateral":""):x.p.sub;
+  const subOf=x=>x.k==="basicoP"?"Sistema com automações"+(x.ia?" + IA Atende":"")+(x.bPDV?" + PDV lateral":""):x.p.ia==="opt"?(x.ia?"Sistema + IA Atende":"Sistema + CRM")+(x.bPDV?" + PDV lateral":""):x.p.sub;
   const top=R.length>1?R[R.length-1].k:null;
   const mens=x=>`<div class="sec"><div class="pn">MENSALIDADE</div>
           ${x.items.map(i=>`<div class="ln"><span>${strip(i[0])}</span><b>${lnv(i[1])}</b></div>`).join("")}
