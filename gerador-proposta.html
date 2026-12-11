@@ -202,9 +202,9 @@ table{border-collapse:collapse;width:100%}
 .eye2{margin-top:22pt}
 .t5 td:last-child,.t5 th:last-child{text-align:right}.t5 td:last-child{font-weight:700}.t5 tr.tt td{background:var(--limesoft);font-weight:800}
 .t3{margin-top:16pt}.t3 td{height:30pt;font-size:10.5pt;text-align:center;border-bottom:.75pt solid #EEF0F6;padding:0 12pt}.t3 td:first-child{text-align:left;font-weight:700}.t3 td:last-child{background:var(--limesoft);font-weight:800}
-.utab{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;background:var(--navy2);border-radius:10px;overflow:hidden;font-size:13px}
+.utab{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,auto);grid-auto-flow:column;background:var(--navy2);border-radius:10px;overflow:hidden;font-size:13px}
 .utab div{display:flex;justify-content:space-between;gap:6px;padding:6px 11px;border-bottom:1px solid #26336B}
-.utab div:nth-child(-n+6){border-right:1px solid #26336B}
+.utab div:nth-child(-n+10){border-right:1px solid #26336B}
 .utab div.on{background:var(--lime);color:var(--navy);font-weight:800}
 .utab span{color:inherit;opacity:.85}
 .cort{display:flex;justify-content:space-between;gap:6px;margin-top:6px;padding:6px 11px;border-radius:10px;background:var(--lime);color:var(--navy);font-size:13px;font-weight:800}
@@ -305,7 +305,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
   <div class="grp"><h2>Consulta · Tabela por usuários</h2>
     <div class="utab" id="utab"></div>
     <div class="cort"><span>Cortesia</span><b>1 usuário administrador</b></div>
-    <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. A partir de 21 usuários: valor da mensalidade de 20 usuários (R$ 1.453,00) + R$ 35,00 por usuário a mais. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
+    <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. A partir de 21 usuários: valor da mensalidade de 20 usuários (R$ 1.240,00) + R$ 35,00 por usuário a mais. De 11 a 15 usuários: R$ 865,00 (10 usuários) + R$ 40,00 por usuário; de 16 a 20: + R$ 35,00 por usuário. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
   </div>
 
   <div class="sum" id="sum"></div>
@@ -320,7 +320,7 @@ const LOGO_HEAD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfEAAACZCAIAAACwg
 </script>
 <script>
 /* ===== PREÇOS ===== */
-const TIERS=[[2,355],[3,435],[4,505],[5,575],[6,645],[7,699],[8,755],[9,810],[10,865],[15,1159],[20,1453]];
+const TIERS=[[2,355],[3,435],[4,505],[5,575],[6,645],[7,699],[8,755],[9,810],[10,865],[11,905],[12,945],[13,985],[14,1025],[15,1065],[16,1100],[17,1135],[18,1170],[19,1205],[20,1240]];
 const IA_CRM_USER=60, IA_USER=40, CRM_USER=20;
 const BAS_PDV_LOJA=50; /* PDV lateral opcional no Básico e no Profissional: R$ 500 implantação + R$ 50/loja/mês */
 const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários */
