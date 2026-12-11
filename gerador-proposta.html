@@ -255,9 +255,10 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
     </div>
     <div class="two">
       <div class="f"><label for="lojas">Lojas</label><input type="number" id="lojas" min="1" value="6"></div>
-      <div class="f"><label for="usuarios">Usuários</label><input type="number" id="usuarios" min="1" value="14"></div>
+      <div class="f"><label for="usuarios">Usuários</label><input type="number" id="usuarios" min="1" step="1" inputmode="numeric" value="14"></div>
     </div>
     <div class="f" id="customWrap" hidden><label for="baseCustom">Base personalizada (21+ usuários)</label><input type="number" id="baseCustom" min="0" step="10" placeholder="Valor mensal da base"></div>
+    <div class="f"><label for="fidel">Contrato</label><select id="fidel"><option value="anual">Contrato anual</option><option value="sem">Sem fidelidade</option></select></div>
     <div class="two">
       <div class="f"><label for="data">Data</label><input type="date" id="data"></div>
       <div class="f"><label for="validade">Validade</label><input type="date" id="validade"></div>
@@ -304,7 +305,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
   <div class="grp"><h2>Consulta · Tabela por usuários</h2>
     <div class="utab" id="utab"></div>
     <div class="cort"><span>Cortesia</span><b>1 usuário administrador</b></div>
-    <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. A partir de 21 usuários: valor da mensalidade de 20 usuários (R$ 1.209,00) + R$ 35,00 por usuário a mais. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
+    <span class="hint">Somente para consulta, não entra na proposta. Base mensal do Sistema Único (contrato anual); em destaque, a faixa atual. A partir de 21 usuários: valor da mensalidade de 20 usuários (R$ 1.453,00) + R$ 35,00 por usuário a mais. Por usuário: IA Atende + CRM R$ 60 · IA R$ 40 · CRM R$ 20.</span>
   </div>
 
   <div class="sum" id="sum"></div>
@@ -319,7 +320,7 @@ const LOGO_HEAD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfEAAACZCAIAAACwg
 </script>
 <script>
 /* ===== PREÇOS ===== */
-const TIERS=[[2,355],[3,435],[4,505],[5,575],[6,645],[7,699],[8,755],[9,810],[10,865],[15,1159],[20,1209]];
+const TIERS=[[2,355],[3,435],[4,505],[5,575],[6,645],[7,699],[8,755],[9,810],[10,865],[15,1159],[20,1453]];
 const IA_CRM_USER=60, IA_USER=40, CRM_USER=20;
 const BAS_PDV_LOJA=50; /* PDV lateral opcional no Básico e no Profissional: R$ 500 implantação + R$ 50/loja/mês */
 const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários */
@@ -364,7 +365,7 @@ function compute(k){
   const extraU=t?0:U-20, base=t?t[1]:TIERS[TIERS.length-1][1];
   const bPDV=(k==="basico"&&$("bPDV").checked)||(k==="prof"&&$("pPDV").checked), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
   const bIA=k==="basico"&&$("bIA").checked, ia=p.ia===1||(p.ia==="opt"&&S.mod==="ia")||bIA, crm=p.crm===1||(p.crm==="opt"&&S.mod==="crm");
-  const items=[[extraU?"Sistema Único · base anual (20 usuários)":"Sistema Único · base anual",base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
+  const anual=$("fidel").value!=="sem", items=[[`Sistema Único · base${anual?" anual":""}${extraU?" (20 usuários)":""}`,base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
   if(ia&&crm)items.push([`IA Atende + CRM · ${U} × ${brl(IA_CRM_USER)}`,U*IA_CRM_USER]);
   else if(ia)items.push([`IA Atende · ${U} × ${brl(IA_USER)}`,U*IA_USER]);
   else if(crm)items.push([`CRM · ${U} × ${brl(CRM_USER)}`,U*CRM_USER]);
@@ -479,7 +480,8 @@ function render(){
           ${x.items.map(i=>`<div class="ln"><span>${strip(i[0])}</span><b>${lnv(i[1])}</b></div>`).join("")}
           ${x.extras.map(i=>`<div class="ln"><span>${i[0]}</span><b class="lt">${i[1]}</b></div>`).join("")}
           ${x.desc>0&&!hideI?`<div class="ln neg"><span>Desconto mensalidade</span><b>- ${brl(x.desc)}</b></div>`:""}
-          ${hideI?`<div class="ln tot"><span>Total mensal</span><b>${brl(x.rede)}</b></div>`:""}</div>`;
+          ${M.host?`<div class="ln"><span>Hospedagem do site</span><b>${brl(M.host)}</b></div>`:""}
+          ${hideI||M.host?`<div class="ln tot"><span>Total mensal</span><b>${brl(x.rede+M.host)}</b></div>`:""}</div>`;
   const implB=(x,st)=>hideM?"":`<div class="sec"${st||""}><div class="pn">IMPLANTAÇÃO</div>
           <div class="impl"><b>${brl(x.impl)}</b><span>${brl(x.implLoja)}/loja</span></div>${x.pdvI?`<div class="ps">Plano ${brl(x.implPlano)} + PDV lateral ${brl(x.pdvI)}</div>`:""}
           <div class="ps">Pagamento único${x.pct>0?` · ${x.pct.toLocaleString("pt-BR")}% de desconto`:""}</div></div>`;
@@ -551,10 +553,10 @@ function render(){
   const conds=[];
   const pcts=[...new Set(R.map(x=>x.pct))];
   if(!hideM)conds.push(`Implantação em pagamento único${pcts.length===1&&pcts[0]>0?`, com ${pcts[0].toLocaleString("pt-BR")}% de desconto`:""}, conforme o plano escolhido. Valor por loja calculado sobre ${lojasTxt2}.`);
-  conds.push(`Proposta dimensionada para ${lojasTxt} e ${usTxt}. Mensalidade base em contrato anual.`);
+  conds.push(`Proposta dimensionada para ${lojasTxt} e ${usTxt}. ${$("fidel").value==="sem"?"Mensalidade sem fidelidade, sem prazo mínimo de permanência.":"Mensalidade base em contrato anual."}`);
   conds.push("Caso seja necessário aumentar ou diminuir a quantidade de usuários ou lojas, o valor será reajustado conforme a necessidade.");
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
-  if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente, além do pagamento único do site.`);
+  if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente e somada ao total mensal, além do pagamento único do site.`);
   if(M.tot>0)conds.push(M.site?`${M.port?"Site e portfólio Meta cobrados":"Site cobrado"} em pagamento único (${brl(M.tot)}).`:`Portfólio Meta${M.q>1?` (${M.q} unidades)`:""} cobrado em pagamento único (${brl(M.tot)}).`);
   conds.push("Tokens da IA (OpenAI) e tarifas da Meta são cobrados à parte, conforme consumo.");
   conds.push("Investimento diário calculado sobre a mensalidade por loja dividida por 30 dias.");
@@ -562,8 +564,8 @@ function render(){
   const many=R.length>1;
   pages.push((n,tot)=>`<section class="sheet${R.length>2?" wide":""}">${header()}<div class="bd">
     <div class="eye">Resumo</div><h1>${many?"Comparativo de":"Resumo do"} <span class="hl">investimento</span></h1>
-    <table class="t t1${R.length>2?" wide":""}"><tr><th>PLANO</th><th>LOJA/MÊS</th><th>LOJA/DIA</th><th>REDE/MÊS</th>${hideM?"":"<th>IMPLANTAÇÃO</th>"}</tr>
-      ${R.map((x,i)=>`<tr class="${x.k===top||!many?"hi":""}"><td>${many?(i+1)+" · ":""}${x.p.n}</td><td>${brl(x.loja)}</td><td>${brl(x.dia)}</td><td>${brl(x.rede)}</td>${hideM?"":`<td>${brl(x.impl)}<br>${brl(x.implLoja)}/loja</td>`}</tr>`).join("")}</table>
+    <table class="t t1${R.length>2?" wide":""}"><tr><th>PLANO</th><th>LOJA/MÊS</th><th>LOJA/DIA</th><th>REDE/MÊS</th>${M.host?"<th>TOTAL MENSAL</th>":""}${hideM?"":"<th>IMPLANTAÇÃO</th>"}</tr>
+      ${R.map((x,i)=>`<tr class="${x.k===top||!many?"hi":""}"><td>${many?(i+1)+" · ":""}${x.p.n}</td><td>${brl(x.loja)}</td><td>${brl(x.dia)}</td><td>${brl(x.rede)}</td>${M.host?`<td>${brl(x.rede+M.host)}</td>`:""}${hideM?"":`<td>${brl(x.impl)}<br>${brl(x.implLoja)}/loja</td>`}</tr>`).join("")}</table>
     <div class="eye eye2">O que está incluso</div>
     <table class="t t2${R.length>2?" wide":""}"><tr><th>ITEM</th>${R.map(x=>`<th>${x.p.n.toUpperCase()}</th>`).join("")}</tr>${rowsInc.map(rw=>`<tr><td>${rw[0]}</td>${R.map(x=>`<td class="${x.k===top||!many?"m":"c"}">${rw[1](x)}</td>`).join("")}</tr>`).join("")}</table>
     <div class="eye eye2">Condições gerais</div>
@@ -649,6 +651,8 @@ $("libPw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault()
 renderInd();
 $("indList").addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;if(t.dataset.f==="t"){let v=t.value.replace(/\D/g,"").slice(0,11);v=v.length>10?v.replace(/^(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3"):v.length>6?v.replace(/^(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):v.length>2?v.replace(/^(\d{2})(\d+)/,"($1) $2"):v;t.value=v}(IND[i]=IND[i]||{})[t.dataset.f]=t.value});
 $("discList").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;if(t.dataset.t==="di_"&&+t.value>maxDesc())t.value=maxDesc();if(t.dataset.t==="dm"&&+t.value>maxDM())t.value=maxDM();if(+t.value<0)t.value=0;S[t.dataset.t][t.dataset.k]=t.value;});
+$("usuarios").addEventListener("keydown",e=>{if([".",",","e","E","+","-"].includes(e.key))e.preventDefault()});
+$("usuarios").addEventListener("input",e=>{const t=e.target;if(/\D/.test(t.value))t.value=t.value.split(/[.,]/)[0].replace(/\D/g,"")});
 $("panel").addEventListener("input",e=>{if(e.target.id!=="logo")render()});
 $("cnpj").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,14);v=v.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");e.target.value=v;render()});
 $("logo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;$("logoPrev").innerHTML=`<img src="${S.logo}" alt="">`;render()};rd.readAsDataURL(f)});
