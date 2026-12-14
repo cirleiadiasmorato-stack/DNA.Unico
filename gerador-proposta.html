@@ -268,9 +268,9 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
   <div class="grp"><h2>Planos da proposta</h2>
     <span class="hint">Selecione um ou mais. Só os escolhidos entram na proposta.</span>
     <div class="seg plans" id="planSeg"></div>
-    <div class="f" id="modWrap" hidden><span class="lab">Módulo do Profissional</span>
-      <div class="seg" id="modSeg"><button type="button" data-v="crm" aria-pressed="false">CRM</button><button type="button" data-v="ia" aria-pressed="true">IA</button><button type="button" data-v="pdv" aria-pressed="false">PDV</button><button type="button" data-v="pdvia" aria-pressed="false">PDV + IA</button></div>
-      <span class="hint">PDV lateral: R$ 500,00 na implantação + R$ 50,00 por loja/mês.</span>
+    <div class="f" id="modWrap" hidden><span class="lab">Serviços do Profissional · escolha 2</span>
+      <div class="seg" id="modSeg"><button type="button" data-v="crm" aria-pressed="true">CRM</button><button type="button" data-v="ia" aria-pressed="true">IA</button><button type="button" data-v="pdv" aria-pressed="false">PDV</button></div>
+      <span class="hint">Sempre 2 serviços: ao marcar um terceiro, o mais antigo sai. PDV lateral: R$ 500,00 na implantação + R$ 50,00 por loja/mês.</span>
     </div>
     <div class="f" id="pedWrap" hidden><label for="pedidos">Pedidos do catálogo por mês na rede (estimativa)</label><input type="number" id="pedidos" min="0" step="10" value="200">
       <span class="hint">Único Plus: R$ 190,00/loja com 200 pedidos inclusos por loja, somados na rede (2 lojas = 400). Excedentes pela faixa do total da rede: R$ 1,00 até 500, R$ 0,80 de 501 a 1.000, R$ 0,50 acima de 1.000.</span></div>
@@ -352,14 +352,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const usd=v=>"US$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
 const brl4=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4});
 const fmtD=v=>{if(!v)return"";const[y,m,d]=v.split("-");return`${d}/${m}/${y}`};
-const S={sel:["unico","plus"],mod:"ia",meta:"sim",di:"pct",logo:null,dm:{},di_:{}};
+const S={sel:["unico","plus"],mods:["crm","ia"],meta:"sim",di:"pct",logo:null,dm:{},di_:{}};
 function tier(u){return TIERS.find(t=>u<=t[0])||null}
 function counts(){return {L:Math.max(1,parseInt($("lojas").value)||1),U:Math.max(1,parseInt($("usuarios").value)||1)}}
 function compute(k){
   const {L,U}=counts(), p=PLANS[k], t=tier(U);
   const extraU=t?0:U-20, base=t?t[1]:TIERS[TIERS.length-1][1];
-  const bPDV=k==="prof"&&(S.mod==="pdv"||S.mod==="pdvia"), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
-  const ia=p.ia===1||(p.ia==="opt"&&(S.mod==="ia"||S.mod==="pdvia")), crm=p.crm===1||(p.crm==="opt"&&S.mod==="crm");
+  const bPDV=k==="prof"&&S.mods.includes("pdv"), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
+  const ia=p.ia===1||(p.ia==="opt"&&S.mods.includes("ia")), crm=p.crm===1||(p.crm==="opt"&&S.mods.includes("crm"));
   const anual=$("fidel").value!=="sem", items=[[`Sistema Único · base${anual?" anual":""}${extraU?" (20 usuários)":""}`,base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
   if(ia&&crm)items.push([`IA Atende + CRM · ${U} × ${brl(IA_CRM_USER)}`,U*IA_CRM_USER]);
   else if(ia)items.push([`IA Atende · ${U} × ${brl(IA_USER)}`,U*IA_USER]);
@@ -603,7 +603,8 @@ $("planSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(
   if(S.sel.includes(k)){if(S.sel.length===1)return;S.sel=S.sel.filter(x=>x!==k)}else S.sel.push(k);
   b.setAttribute("aria-pressed",S.sel.includes(k));render()});
 function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));if(key==="di"){S.di_={};}render()})}
-seg("modSeg","mod");seg("metaSeg","meta");
+$("modSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(S.mods.includes(v))return;S.mods=[S.mods[1],v];[...$("modSeg").children].forEach(x=>x.setAttribute("aria-pressed",S.mods.includes(x.dataset.v)));render()});
+seg("metaSeg","meta");
 let discSig="";
 function renderDiscList(R){
   const sig=R.map(x=>x.k).join();
