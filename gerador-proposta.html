@@ -258,7 +258,6 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
       <div class="f"><label for="usuarios">Usuários</label><input type="number" id="usuarios" min="1" step="1" inputmode="numeric" value="14"></div>
     </div>
     <div class="f" id="customWrap" hidden><label for="baseCustom">Base personalizada (21+ usuários)</label><input type="number" id="baseCustom" min="0" step="10" placeholder="Valor mensal da base"></div>
-    <div class="f"><label for="fidel">Contrato</label><select id="fidel"><option value="anual">Contrato anual</option><option value="sem">Sem fidelidade</option></select></div>
     <div class="two">
       <div class="f"><label for="data">Data</label><input type="date" id="data"></div>
       <div class="f"><label for="validade">Validade</label><input type="date" id="validade"></div>
@@ -360,7 +359,7 @@ function compute(k){
   const extraU=t?0:U-20, base=t?t[1]:TIERS[TIERS.length-1][1];
   const bPDV=k==="prof"&&S.mods.includes("pdv"), pI=(p.pdv===1||bPDV)?PDV_IMPL:0;
   const ia=p.ia===1||(p.ia==="opt"&&S.mods.includes("ia")), crm=p.crm===1||(p.crm==="opt"&&S.mods.includes("crm"));
-  const anual=$("fidel").value!=="sem", items=[[`Sistema Único · base${anual?" anual":""}${extraU?" (20 usuários)":""}`,base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
+  items=[[extraU?"Sistema Único · base anual (20 usuários)":"Sistema Único · base anual",base]];if(extraU)items.push([`Usuários adicionais · ${extraU} × ${brl(EXTRA_USER)}`,extraU*EXTRA_USER]);
   if(ia&&crm)items.push([`IA Atende + CRM · ${U} × ${brl(IA_CRM_USER)}`,U*IA_CRM_USER]);
   else if(ia)items.push([`IA Atende · ${U} × ${brl(IA_USER)}`,U*IA_USER]);
   else if(crm)items.push([`CRM · ${U} × ${brl(CRM_USER)}`,U*CRM_USER]);
@@ -548,7 +547,7 @@ function render(){
   const conds=[];
   const pcts=[...new Set(R.map(x=>x.pct))];
   if(!hideM)conds.push(`Implantação em pagamento único${pcts.length===1&&pcts[0]>0?`, com ${pcts[0].toLocaleString("pt-BR")}% de desconto`:""}, conforme o plano escolhido. Valor por loja calculado sobre ${lojasTxt2}.`);
-  conds.push(`Proposta dimensionada para ${lojasTxt} e ${usTxt}. ${$("fidel").value==="sem"?"Mensalidade sem fidelidade, sem prazo mínimo de permanência.":"Mensalidade base em contrato anual."}`);
+  conds.push(`Proposta dimensionada para ${lojasTxt} e ${usTxt}. Mensalidade base em contrato anual.`);
   conds.push("Caso seja necessário aumentar ou diminuir a quantidade de usuários ou lojas, o valor será reajustado conforme a necessidade.");
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
   if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente e somada ao total mensal, além do pagamento único do site.`);
