@@ -556,7 +556,7 @@ function render(){
   // 6. resumo
   const yes="✓",no="✕";
   const rowsInc=[["Sistema Único · automações, avaliação, pós-venda e IA",x=>yes],["IA Atende",x=>x.ia?yes:no],["CRM com cadência de atendimento",x=>x.crm?yes:no],["PDV lateral",x=>x.p.pdv==="inc"?"INCLUSO":(x.p.pdv||x.bPDV)?lojasTxt:no],["Link de pagamento",x=>x.linkOn?yes:no],["Catálogo · +200 mil SKUs por EAN",x=>x.p.cat?lojasTxt:no],["Pedidos do catálogo por mês",x=>x.p.cat?`${CAT_FRANQ} inclusos/loja`:no]];
-  if(R.some(x=>x.pabx))rowsInc.push(["PABX",x=>x.pabx?`${x.pabx} ${x.pabx>1?"números":"número"}`:no]);
+  rowsInc.push(["PABX",x=>x.pabx?`${x.pabx} ${x.pabx>1?"números":"número"}`:no]);
   if(M.tot>0)rowsInc.push([metaLbl(M),x=>yes]);
   const conds=[];
   const pcts=[...new Set(R.map(x=>x.pct))];
@@ -566,7 +566,7 @@ function render(){
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
   if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente e somada ao total mensal, além do pagamento único do site.`);
   if(M.tot>0)conds.push(M.site?`${M.port?"Site e portfólio Meta cobrados":"Site cobrado"} em pagamento único (${brl(M.tot)}).`:`Portfólio Meta${M.q>1?` (${M.q} unidades)`:""} cobrado em pagamento único (${brl(M.tot)}).`);
-  if(R.some(x=>x.pabx||(x.linkOn&&!x.p.link))){const ex=[];if(R.some(x=>x.pabx))ex.push(`PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional)`);if(R.some(x=>x.linkOn&&!x.p.link))ex.push(`Link de pagamento (${brl(LINK)} por mês)`);conds.push("Serviços extras opcionais, somados à mensalidade: "+ex.join(" e ")+".")}
+  {const sel=R.some(x=>x.pabx||(x.linkOn&&!x.p.link));conds.push(`Serviços extras opcionais, contratáveis em qualquer plano: PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional) e Link de pagamento (${brl(LINK)} por mês, já incluso no plano Único).${sel?" Os extras marcados nesta proposta já estão somados à mensalidade.":""}`)}
   conds.push("Tokens da IA (OpenAI) e tarifas da Meta são cobrados à parte, conforme consumo.");
   conds.push("Investimento diário calculado sobre a mensalidade por loja dividida por 30 dias.");
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
