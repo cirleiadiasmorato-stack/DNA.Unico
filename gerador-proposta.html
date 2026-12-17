@@ -281,7 +281,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
       <div id="xPabxWrap" hidden><label for="xPabxQ">Números de PABX</label><input type="number" id="xPabxQ" min="1" step="1" inputmode="numeric" value="1"></div>
       <span class="hint">R$ 300,00 por mês no primeiro número + R$ 100,00 por mês em cada número adicional.</span>
       <div class="tg"><span>Link de pagamento</span><span class="sw"><input type="checkbox" id="xLink" aria-label="Incluir link de pagamento"><span></span></span></div>
-      <span class="hint">R$ 500,00 só na implantação (pagamento único), sem mensalidade. Já incluso no plano Único.</span>
+      <span class="hint">Implantação R$ 500,00 (pagamento único) + R$ 50,00 por loja/mês. Já incluso no plano Único.</span>
       <div class="tg"><span>IA Projeto</span><span class="sw"><input type="checkbox" id="xIap" aria-label="Incluir IA Projeto"><span></span></span></div>
       <span class="hint">IA sob medida, com as regras de negócio da loja. Mesma mensalidade da IA Atende (R$ 40,00 por usuário/mês), sem somar duas vezes; muda só a implantação, sob consulta (pagamento único, com o projeto aprovado).</span>
     </div>
@@ -331,7 +331,7 @@ const IA_CRM_USER=60, IA_USER=40, CRM_USER=20;
 const BAS_PDV_USER=10, PABX_FIRST=300, PABX_EXTRA=100; /* PDV lateral: + R$ 10/usuário/mês; PABX: R$ 300 o 1º número + R$ 100 cada adicional */
 const BAS_PDV_LOJA=50; /* PDV lateral opcional no Básico e no Profissional: R$ 500 implantação + R$ 50/loja/mês */
 const EXTRA_USER=35; /* por usuário acima de 20, somado à base de 20 usuários */
-const PDV_IMPL=500, PDV_FIRST=500, PDV_EXTRA=100, LINK=500, CAT_FIRST=990, CAT_EXTRA=149.90;
+const PDV_IMPL=500, PDV_FIRST=500, PDV_EXTRA=100, LINK=500, LINK_LOJA=50, CAT_FIRST=990, CAT_EXTRA=149.90;
 const SITE_HOST=50, META_SITE=500, PORT_FIRST=300, PORT_EXTRA=200;
 const MAX_DESC=20, MAX_DESC_IND=30, IND_MIN=3, MAX_DESC_MENS=50;
 const IND=[];let LIB=false;
@@ -380,7 +380,8 @@ function compute(k){
   const xP=$("xPabx").checked?Math.max(1,parseInt($("xPabxQ").value)||1):0, linkOn=!!p.link||$("xLink").checked;
   if(xP)items.push([`PABX · ${xP} ${xP>1?"números":"número"}${xP>1?` (${brl(PABX_FIRST)} + ${xP-1} × ${brl(PABX_EXTRA)})`:""}`,PABX_FIRST+PABX_EXTRA*(xP-1)]);
   if(p.cat){const F=CAT_FRANQ*L,ex=catExc(pedidos(),F);items.push([`Catálogo · ${L} × ${brl(CAT_LOJA)}`,L*CAT_LOJA]);if(ex>0)items.push([`Pedidos excedentes · ${(pedidos()-F).toLocaleString("pt-BR")} na rede`,ex])}
-  const linkI=(!p.link&&linkOn)?LINK:0; /* Link de pagamento: só implantação (R$ 500, pagamento único), sem mensalidade */
+  const linkI=(!p.link&&linkOn)?LINK:0; /* Link de pagamento: implantação R$ 500 (pagamento único, só no extra) + R$ 50/loja/mês */
+  if(linkOn)items.push([`${p.link?"Link de pagamento":"Link de pagamento · extra"} · ${L} × ${brl(LINK_LOJA)}`,L*LINK_LOJA]);
   const extras=[];
   if(p.pdv==="inc")extras.push(["PDV lateral","INCLUSO"]);
   if(p.cat)extras.push(["Pedidos inclusos",`${(CAT_FRANQ*L).toLocaleString("pt-BR")} na rede`]);
@@ -569,7 +570,7 @@ function render(){
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
   if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente e somada ao total mensal, além do pagamento único do site.`);
   if(M.tot>0)conds.push(M.site?`${M.port?"Site e portfólio Meta cobrados":"Site cobrado"} em pagamento único (${brl(M.tot)}).`:`Portfólio Meta${M.q>1?` (${M.q} unidades)`:""} cobrado em pagamento único (${brl(M.tot)}).`);
-  {const sel=R.some(x=>x.pabx||x.iap||(x.linkOn&&!x.p.link));conds.push(`Serviços extras opcionais, contratáveis em qualquer plano: PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional), Link de pagamento (${brl(LINK)} só na implantação, em pagamento único e sem mensalidade; já incluso no plano Único) e IA Projeto (mesma mensalidade da IA Atende, de ${brl(IA_USER)} por usuário por mês; implantação sob consulta, em pagamento único com o projeto aprovado).${sel?" Os extras marcados nesta proposta já estão somados aos valores (na mensalidade ou na implantação, conforme o serviço).":""}${R.some(x=>x.iap)?" A implantação do IA Projeto não está incluída nos valores desta proposta e será informada à parte.":""}`)}
+  {const sel=R.some(x=>x.pabx||x.iap||(x.linkOn&&!x.p.link));conds.push(`Serviços extras opcionais, contratáveis em qualquer plano: PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional), Link de pagamento (implantação de ${brl(LINK)} em pagamento único e ${brl(LINK_LOJA)} por loja por mês; já incluso no plano Único) e IA Projeto (mesma mensalidade da IA Atende, de ${brl(IA_USER)} por usuário por mês; implantação sob consulta, em pagamento único com o projeto aprovado).${sel?" Os extras marcados nesta proposta já estão somados aos valores (na mensalidade ou na implantação, conforme o serviço).":""}${R.some(x=>x.iap)?" A implantação do IA Projeto não está incluída nos valores desta proposta e será informada à parte.":""}`)}
   conds.push("Tokens da IA (OpenAI) e tarifas da Meta são cobrados à parte, conforme consumo.");
   conds.push("Investimento diário calculado sobre a mensalidade por loja dividida por 30 dias.");
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
