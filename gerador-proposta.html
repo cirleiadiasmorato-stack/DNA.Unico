@@ -281,7 +281,7 @@ ul.c li::before{content:"";position:absolute;left:1pt;top:3.5pt;width:6pt;height
       <div id="xPabxWrap" hidden><label for="xPabxQ">Números de PABX</label><input type="number" id="xPabxQ" min="1" step="1" inputmode="numeric" value="1"></div>
       <span class="hint">R$ 300,00 por mês no primeiro número + R$ 100,00 por mês em cada número adicional.</span>
       <div class="tg"><span>Link de pagamento</span><span class="sw"><input type="checkbox" id="xLink" aria-label="Incluir link de pagamento"><span></span></span></div>
-      <span class="hint">R$ 500,00 por mês. Já incluso no plano Único.</span>
+      <span class="hint">R$ 500,00 só na implantação (pagamento único), sem mensalidade. Já incluso no plano Único.</span>
       <div class="tg"><span>IA Projeto</span><span class="sw"><input type="checkbox" id="xIap" aria-label="Incluir IA Projeto"><span></span></span></div>
       <span class="hint">IA sob medida, com as regras de negócio da loja. Mesma mensalidade da IA Atende (R$ 40,00 por usuário/mês), sem somar duas vezes; muda só a implantação, sob consulta (pagamento único, com o projeto aprovado).</span>
     </div>
@@ -380,7 +380,7 @@ function compute(k){
   const xP=$("xPabx").checked?Math.max(1,parseInt($("xPabxQ").value)||1):0, linkOn=!!p.link||$("xLink").checked;
   if(xP)items.push([`PABX · ${xP} ${xP>1?"números":"número"}${xP>1?` (${brl(PABX_FIRST)} + ${xP-1} × ${brl(PABX_EXTRA)})`:""}`,PABX_FIRST+PABX_EXTRA*(xP-1)]);
   if(p.cat){const F=CAT_FRANQ*L,ex=catExc(pedidos(),F);items.push([`Catálogo · ${L} × ${brl(CAT_LOJA)}`,L*CAT_LOJA]);if(ex>0)items.push([`Pedidos excedentes · ${(pedidos()-F).toLocaleString("pt-BR")} na rede`,ex])}
-  if(linkOn)items.push([p.link?"Link de pagamento":"Link de pagamento · extra",LINK]);
+  const linkI=(!p.link&&linkOn)?LINK:0; /* Link de pagamento: só implantação (R$ 500, pagamento único), sem mensalidade */
   const extras=[];
   if(p.pdv==="inc")extras.push(["PDV lateral","INCLUSO"]);
   if(p.cat)extras.push(["Pedidos inclusos",`${(CAT_FRANQ*L).toLocaleString("pt-BR")} na rede`]);
@@ -391,7 +391,7 @@ function compute(k){
   const want=p.tab*(1-Math.min(d,100)/100);
   const floor=Math.round(p.tab*(100-maxDesc()))/100;
   const impl=Math.round(Math.max(want,floor)*100)/100;
-  return {k,L,U,p,t,ia,crm,items,extras,sub,desc,rede,loja:rede/L,dia:rede/L/30,impl:impl+pI,implPlano:impl,pdvI:pI,bPDV,pabx:xP,linkOn,iap,implLoja:(impl+pI)/L,pct:Math.round((1-impl/p.tab)*1000)/10,locked:want<floor-0.005};
+  return {k,L,U,p,t,ia,crm,items,extras,sub,desc,rede,loja:rede/L,dia:rede/L/30,impl:impl+pI+linkI,implPlano:impl,pdvI:pI,linkI,bPDV,pabx:xP,linkOn,iap,implLoja:(impl+pI+linkI)/L,pct:Math.round((1-impl/p.tab)*1000)/10,locked:want<floor-0.005};
 }
 const metaLbl=M=>M.site&&M.port?"Site + portfólio Meta":M.site?"Site":"Portfólio Meta";
 function metaInfo(){const n=parseInt($("portfolio").value);const q=Math.max(S.meta==="nao"?1:0,isNaN(n)?1:n);const port=q?PORT_FIRST+PORT_EXTRA*(q-1):0;const site=$("siteChk").checked?META_SITE:0;return {q,port,site,host:site?SITE_HOST:0,tot:site+port}}
@@ -492,7 +492,7 @@ function render(){
           ${M.host?`<div class="ln"><span>Hospedagem do site</span><b>${brl(M.host)}</b></div>`:""}
           ${hideI||M.host?`<div class="ln tot"><span>Total mensal</span><b>${brl(x.rede+M.host)}</b></div>`:""}</div>`;
   const implB=(x,st)=>hideM?"":`<div class="sec"${st||""}><div class="pn">IMPLANTAÇÃO</div>
-          <div class="impl"><b>${brl(x.impl)}</b><span>${brl(x.implLoja)}/loja</span></div>${x.pdvI?`<div class="ps">Plano ${brl(x.implPlano)} + PDV lateral ${brl(x.pdvI)}</div>`:""}
+          <div class="impl"><b>${brl(x.impl)}</b><span>${brl(x.implLoja)}/loja</span></div>${(x.pdvI||x.linkI)?`<div class="ps">Plano ${brl(x.implPlano)}${x.pdvI?` + PDV lateral ${brl(x.pdvI)}`:""}${x.linkI?` + Link de pagamento ${brl(x.linkI)}`:""}</div>`:""}
           <div class="ps">Pagamento único${x.pct>0?` · ${x.pct.toLocaleString("pt-BR")}% de desconto`:""}</div></div>`;
   const card=(x,i)=>`<article class="pc${x.k===top||R.length===1?" d":""}">${x.k===top?'<span class="rib">SOLUÇÃO + COMPLETA</span>':""}
       <div class="pn">PLANO ${i+1}</div><div class="pname">${x.p.n}</div><div class="psub">${subOf(x)}</div>
@@ -569,7 +569,7 @@ function render(){
   if(any("cat")&&!hideI)conds.push(`Catálogo: ${brl(CAT_LOJA)} por loja/mês com ${CAT_FRANQ} pedidos inclusos por loja, somados na rede; excedentes por faixa (página Catálogo).`);
   if(M.host)conds.push(`Hospedagem do site: ${brl(M.host)} por mês, cobrada mensalmente e somada ao total mensal, além do pagamento único do site.`);
   if(M.tot>0)conds.push(M.site?`${M.port?"Site e portfólio Meta cobrados":"Site cobrado"} em pagamento único (${brl(M.tot)}).`:`Portfólio Meta${M.q>1?` (${M.q} unidades)`:""} cobrado em pagamento único (${brl(M.tot)}).`);
-  {const sel=R.some(x=>x.pabx||x.iap||(x.linkOn&&!x.p.link));conds.push(`Serviços extras opcionais, contratáveis em qualquer plano: PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional), Link de pagamento (${brl(LINK)} por mês, já incluso no plano Único) e IA Projeto (mesma mensalidade da IA Atende, de ${brl(IA_USER)} por usuário por mês; implantação sob consulta, em pagamento único com o projeto aprovado).${sel?" Os extras marcados nesta proposta já estão somados à mensalidade.":""}${R.some(x=>x.iap)?" A implantação do IA Projeto não está incluída nos valores desta proposta e será informada à parte.":""}`)}
+  {const sel=R.some(x=>x.pabx||x.iap||(x.linkOn&&!x.p.link));conds.push(`Serviços extras opcionais, contratáveis em qualquer plano: PABX (${brl(PABX_FIRST)} por mês no primeiro número e ${brl(PABX_EXTRA)} por mês em cada número adicional), Link de pagamento (${brl(LINK)} só na implantação, em pagamento único e sem mensalidade; já incluso no plano Único) e IA Projeto (mesma mensalidade da IA Atende, de ${brl(IA_USER)} por usuário por mês; implantação sob consulta, em pagamento único com o projeto aprovado).${sel?" Os extras marcados nesta proposta já estão somados aos valores (na mensalidade ou na implantação, conforme o serviço).":""}${R.some(x=>x.iap)?" A implantação do IA Projeto não está incluída nos valores desta proposta e será informada à parte.":""}`)}
   conds.push("Tokens da IA (OpenAI) e tarifas da Meta são cobrados à parte, conforme consumo.");
   conds.push("Investimento diário calculado sobre a mensalidade por loja dividida por 30 dias.");
   if($("validade").value)conds.push(`Proposta válida até ${fmtD($("validade").value)}.`);
