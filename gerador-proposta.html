@@ -534,6 +534,7 @@ function render(){
     <table class="t t3"><tr><th>CATEGORIA</th><th>VALOR EM DÓLAR (USD)</th><th>CONVERTIDO EM REAL</th></tr>
       ${META_TARIFAS.map(t=>`<tr><td>${t[0]}</td><td>${usd(t[1])}</td><td>${brl4(t[2])}</td></tr>`).join("")}</table>
     <div class="g2" style="margin-top:16pt">${META_TARIFAS.map(t=>`<div class="box">${ic(t[3])}<h3>${t[0]}</h3><p>${t[4]}</p></div>`).join("")}</div>
+    <div class="extra"><div class="plus">+</div><div><h3>Franquia e isenção</h3><p><b>Serviço:</b> 1.000 mensagens grátis por mês em cada número (não acumulam para o mês seguinte). Depois da franquia, a cobrança é por mensagem entregue.<br><b>Janela de entrada gratuita (FEP):</b> mensagens de Marketing, Utilidade e Serviço não são cobradas na janela aberta quando o cliente chama a loja por um anúncio de clique para o WhatsApp ou pelo botão da página do Facebook.</p></div></div>
     <div class="extra"><div class="plus">+</div><div><h3>Valores de referência</h3><p>A conversão para real acompanha a cotação do dólar e pode variar, e a Meta pode atualizar suas tarifas. <b>Tokens da IA</b> (OpenAI) também são cobrados à parte, conforme o consumo.</p></div></div>
     </div>${foot("Tarifas Meta",n,tot)}</section>`);
 

@@ -486,7 +486,7 @@ const ORDER=Object.keys(SVC).sort((a,b)=>SVC[a].n.localeCompare(SVC[b].n,"pt-BR"
 const CAT_IMPL=[3000,500], CAT_CRM_IMPL=1500, CAT_IA_IMPL=1500; /* implantação: 1ª loja + demais, sem desconto */
 const CAT_USER=60, CAT_ERP=50, CAT_LOJA=190, CAT_FRANQ=200, CAT_FAIXAS=[[200,500,1],[500,1000,0.8],[1000,Infinity,0.5]];
 /* pedidos inclusos: 200 por loja, somados na rede; excedentes pela faixa do total de pedidos da rede */
-const META_TARIFAS=[["Marketing",0.0625,0.3485,"Promoções, ofertas, novidades e campanhas para trazer o cliente de volta à loja."],["Utilidade (Utility)",0.0068,0.0379,"Confirmações e atualizações de pedidos, lembretes e avisos ligados a uma compra."],["Autenticação",0.0068,0.0379,"Códigos de verificação para o cliente confirmar a identidade."],["Serviço (Service)",0.0068,0.0379,"Respostas em conversas de atendimento iniciadas pelo próprio cliente."]];
+const META_TARIFAS=[["Marketing",0.0625,0.3217,"Promoções, ofertas, novidades e campanhas para trazer o cliente de volta à loja."],["Utilidade (Utility)",0.0068,0.0350,"Confirmações e atualizações de pedidos, lembretes e avisos ligados a uma compra."],["Autenticação",0.0068,0.0350,"Códigos de verificação para o cliente confirmar a identidade."],["Serviço (Service)",0.0068,0.0350,"Respostas em conversas de atendimento iniciadas pelo próprio cliente."]];
 /* ================== */
 {
 const $=id=>document.getElementById(id);
@@ -592,6 +592,7 @@ function render(){
     <table class="t t3"><tr><th>CATEGORIA</th><th>VALOR EM DÓLAR (USD)</th><th>CONVERTIDO EM REAL</th></tr>
       ${META_TARIFAS.map(t=>`<tr><td>${t[0]}</td><td>US$ ${n4(t[1])}</td><td>R$ ${n4(t[2])}</td></tr>`).join("")}</table>
     <div class="g2" style="margin-top:16pt">${META_TARIFAS.map(t=>`<div class="box"><h3>${t[0]}</h3><p>${t[3]}</p></div>`).join("")}</div>
+    <div class="extra"><div class="plus">+</div><div><h3>Franquia e isenção</h3><p><b>Serviço:</b> 1.000 mensagens grátis por mês em cada número (não acumulam para o mês seguinte). Depois da franquia, a cobrança é por mensagem entregue.<br><b>Janela de entrada gratuita (FEP):</b> mensagens de Marketing, Utilidade e Serviço não são cobradas na janela aberta quando o cliente chama a loja por um anúncio de clique para o WhatsApp ou pelo botão da página do Facebook.</p></div></div>
     <div class="extra"><div class="plus">+</div><div><h3>Valores de referência</h3><p>A conversão para real acompanha a cotação do dólar e pode variar, e a Meta pode atualizar suas tarifas.</p></div></div>
     </div>${foot("Tarifas Meta",n,tot)}</section>`);
 
