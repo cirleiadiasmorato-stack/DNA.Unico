@@ -346,10 +346,10 @@ function catExc(P,F){return catLines(P,F).reduce((s,x)=>s+x.t,0)}
 function pedidos(){return Math.max(0,parseInt(document.getElementById("pedidos").value)||0)}
 /* Tarifas Meta: [categoria, USD, BRL, ícone, descrição] */
 const META_TARIFAS=[
-  ["Marketing",0.0625,0.3485,"gift","Promoções, ofertas, novidades e campanhas para trazer o cliente de volta à loja."],
-  ["Utilidade (Utility)",0.0068,0.0379,"file","Confirmações e atualizações de pedidos, lembretes e avisos ligados a uma compra."],
-  ["Autenticação",0.0068,0.0379,"lock","Códigos de verificação para o cliente confirmar a identidade."],
-  ["Serviço (Service)",0.0068,0.0379,"msg","Respostas em conversas de atendimento iniciadas pelo próprio cliente."]
+  ["Marketing",0.0625,0.3217,"gift","Promoções, ofertas, novidades e campanhas para trazer o cliente de volta à loja."],
+  ["Utilidade (Utility)",0.0068,0.0350,"file","Confirmações e atualizações de pedidos, lembretes e avisos ligados a uma compra."],
+  ["Autenticação",0.0068,0.0350,"lock","Códigos de verificação para o cliente confirmar a identidade."],
+  ["Serviço (Service)",0.0068,0.0350,"msg","Respostas em conversas de atendimento iniciadas pelo próprio cliente."]
 ];
 const PLANS={
   basico:{n:"Básico",tab:1990,sub:"Sistema com automações integradas",ia:0,crm:0},
